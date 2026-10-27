@@ -1,0 +1,13 @@
+t=2026-10-24T15:15:03+0700 lvl=info msg="no configuration paths supplied"
+t=2026-10-24T15:15:03+0700 lvl=info msg="using configuration at default config path" path=C:\Users\binta\AppData\Local\ngrok\ngrok.yml
+t=2026-10-24T15:15:03+0700 lvl=info msg="open config file" path=C:\Users\binta\AppData\Local\ngrok\ngrok.yml err=<nil>
+t=2026-10-24T15:15:03+0700 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-10-24T15:15:03+0700 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-10-24T15:15:04+0700 lvl=info msg="client session established" obj=tunnels.session
+t=2026-10-24T15:15:04+0700 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-10-24T15:15:04+0700 lvl=eror msg="session closing" obj=tunnels.session err="failed to start tunnel: Your account is requesting a dev domain that does not exist. Visit https://dashboard.ngrok.com/domains to request a dev domain.\r\n\r\nERR_NGROK_15013\r\n"
+t=2026-10-24T15:15:04+0700 lvl=info msg="accept failed" obj=tunnels.session obj=csess id=7f4300df84b0 err="reconnecting session closed"
+t=2026-10-24T15:15:04+0700 lvl=info msg="no more state changes" obj=tunnels.session
+t=2026-10-24T15:15:04+0700 lvl=info msg="INFO received stop request obj=app stopReq=\"{err:{Inner:{Inner:0x2654350067b0}} restart:false}\""
+t=2026-10-24T15:15:04+0700 lvl=info msg="ERROR terminating with error obj=app err=\"failed to start tunnel: Your account is requesting a dev domain that does not exist. Visit https://dashboard.ngrok.com/domains to request a dev domain.\\r\\n\\r\\nERR_NGROK_15013\\r\\n\""
+t=2026-10-24T15:15:04+0700 lvl=crit msg="command failed" err="failed to start tunnel: Your account is requesting a dev domain that does not exist. Visit https://dashboard.ngrok.com/domains to request a dev domain.\r\n\r\nERR_NGROK_15013\r\n"
