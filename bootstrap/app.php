@@ -19,8 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
-            'seller' => \App\Http\Middleware\EnsureSeller::class,
+            'admin'   => \App\Http\Middleware\EnsureAdmin::class,
+            'mitra'   => \App\Http\Middleware\EnsureMitra::class,
+            'bakul'   => \App\Http\Middleware\EnsureBakul::class,
+            'seller'  => \App\Http\Middleware\EnsureMitra::class, // alias lama
+            'verified_account' => \App\Http\Middleware\EnsureVerified::class,
+            'profile.complete' => \App\Http\Middleware\EnsureProfileComplete::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

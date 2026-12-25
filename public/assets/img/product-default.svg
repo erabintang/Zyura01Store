@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Gambar produk belum tersedia">
+  <rect width="320" height="320" fill="#FFF4E4"/>
+  <g fill="none" stroke="#E4830A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 118h136l-14 96H106z" fill="#FFE9CE"/>
+    <path d="M124 118a36 36 0 0 1 72 0"/>
+  </g>
+  <circle cx="128" cy="248" r="12" fill="#3E2415"/>
+  <circle cx="196" cy="248" r="12" fill="#3E2415"/>
+  <text x="160" y="176" text-anchor="middle" font-family="Verdana, sans-serif" font-size="20" font-weight="700" fill="#3E2415">ZYURA01</text>
+</svg>

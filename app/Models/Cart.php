@@ -10,24 +10,12 @@ class Cart extends Model
 {
     protected $fillable = ['user_id'];
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
+    public function user(): BelongsTo  { return $this->belongsTo(User::class); }
+    public function items(): HasMany   { return $this->hasMany(CartItem::class); }
 
-    public function items(): HasMany
+    public function total(): float
     {
-        return $this->hasMany(CartItem::class);
-    }
-
-    public static function forUser(User $user): self
-    {
-        return static::firstOrCreate(['user_id' => $user->id]);
-    }
-
-    public function subtotal(): float
-    {
-        return (float) $this->items->sum(fn (CartItem $item) => $item->lineTotal());
+        return $this->items->sum(fn ($i) => $i->price_at_add * $i->quantity);
     }
 
     public function count(): int

@@ -3,38 +3,59 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\BakulProfile;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
+use App\Services\NotificationService;
+use App\Services\ProfileService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
+/**
+ * Login Google hanya untuk Mitra UMKM, Bakul Ingser, dan Pembeli.
+ * Admin Web tidak boleh masuk lewat Google (memakai /admin/masuk).
+ */
 class GoogleController extends Controller
 {
-    public function redirect(): RedirectResponse
+    /** Peran yang boleh memakai login Google. */
+    private const GOOGLE_ROLES = [User::ROLE_PEMBELI, User::ROLE_BAKUL, User::ROLE_MITRA];
+
+    public function redirect(Request $request)
     {
-        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret'))) {
-            return redirect()->route('login')->with('error', 'Login dengan Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET terlebih dahulu.');
+        $role = (string) $request->query('role', User::ROLE_PEMBELI);
+
+        if (! in_array($role, self::GOOGLE_ROLES, true)) {
+            $role = User::ROLE_PEMBELI;
         }
+
+        if (! config('services.google.client_id') || ! config('services.google.client_secret')) {
+            return redirect()->route('login')
+                ->with('error', 'Login Google belum diaktifkan admin. Silakan masuk dengan email dan password.');
+        }
+
+        $request->session()->put('google_role', $role);
 
         return Socialite::driver('google')
             ->redirectUrl($this->dynamicRedirectUrl())
             ->redirect();
     }
 
-    public function callback(): RedirectResponse
+    public function callback(Request $request)
     {
         // Google mengirim ?error=... ketika pengguna membatalkan atau konfigurasi OAuth
-        // (redirect URI / consent screen) bermasalah. Tangani sebelum memanggil Socialite.
-        $providerError = request()->query('error');
+        // (redirect URI / consent screen) bermasalah. Tangani sebelum Socialite.
+        $providerError = $request->query('error');
 
         if (! blank($providerError)) {
-            $description = (string) request()->query('error_description', '');
+            $description = (string) $request->query('error_description', '');
 
             Log::warning('Google login ditolak provider.', [
                 'error' => $providerError,
                 'error_description' => $description,
-                'query' => request()->query(),
             ]);
 
             $message = match ($providerError) {
@@ -46,109 +67,168 @@ class GoogleController extends Controller
             return redirect()->route('login')->with('error', $message);
         }
 
+        $role = (string) $request->session()->pull('google_role', User::ROLE_PEMBELI);
+
+        if (! in_array($role, self::GOOGLE_ROLES, true)) {
+            $role = User::ROLE_PEMBELI;
+        }
+
         try {
             $googleUser = Socialite::driver('google')
                 ->redirectUrl($this->dynamicRedirectUrl())
                 ->user();
         } catch (\Throwable $e) {
-            // Catat class, code, dan lokasi exception — pesan saja bisa kosong dan
-            // membuat kegagalan OAuth mustahil didiagnosis dari log.
             Log::warning('Google login failed.', [
                 'exception' => get_class($e),
                 'code' => $e->getCode(),
                 'message' => $e->getMessage(),
                 'file' => basename($e->getFile()).':'.$e->getLine(),
-                'previous' => $e->getPrevious()
-                    ? get_class($e->getPrevious()).' :: '.$e->getPrevious()->getMessage()
-                    : null,
-                'has_code' => (bool) request()->query('code'),
-                'has_state_param' => (bool) request()->query('state'),
-                // InvalidStateException hampir selalu berarti cookie session tidak
-                // terbawa: redirect dibuka di host berbeda (localhost vs 127.0.0.1).
-                'state_mismatch' => $e instanceof \Laravel\Socialite\Two\InvalidStateException,
-                'session_has_state' => request()->session()->has('state'),
-                'request_host' => request()->getHost(),
+                'has_code' => (bool) $request->query('code'),
+                'has_state_param' => (bool) $request->query('state'),
+                'state_mismatch' => $e instanceof InvalidStateException,
+                'session_has_state' => $request->session()->has('state'),
+                'request_host' => $request->getHost(),
             ], ['exception' => $e]);
 
-            $message = $e instanceof \Laravel\Socialite\Two\InvalidStateException
+            $message = $e instanceof InvalidStateException
                 ? 'Sesi login Google kedaluwarsa atau tidak cocok. Silakan coba lagi dari halaman login.'
                 : 'Gagal masuk dengan Google. Silakan coba lagi.';
 
             return redirect()->route('login')->with('error', $message);
         }
 
-        if (blank($googleUser->getEmail())) {
-            Log::warning('Google login: akun Google tidak memberikan email.', [
-                'google_id' => $googleUser->getId(),
-            ]);
+        $email = $googleUser->getEmail();
 
-            return redirect()->route('login')->with('error', 'Akun Google Anda tidak membagikan alamat email. Gunakan email aktif lainnya.');
+        if (! $email) {
+            return redirect()->route('login')
+                ->with('error', 'Akun Google tidak membagikan email. Gunakan email dan password.');
         }
 
-        $user = User::query()
-            ->where('google_id', $googleUser->getId())
-            ->orWhere('email', $googleUser->getEmail())
-            ->first();
+        // Email disimpan terenkripsi; akun dicari lewat hash-nya.
+        $user = User::findByEmail($email);
 
         if ($user) {
-            if (! $user->google_id) {
-                $user->forceFill(['google_id' => $googleUser->getId()])->save();
+            if ($user->isSuperAdmin()) {
+                Auth::logout();
+
+                return redirect()->route('admin.login')
+                    ->with('error', 'Akun Admin Web hanya bisa masuk lewat halaman login admin.');
             }
-        } else {
-            $user = User::create([
-                'name' => $googleUser->getName() ?: 'Pengguna Google',
-                'email' => $googleUser->getEmail(),
+
+            if ($user->status === User::STATUS_SUSPENDED) {
+                return redirect()->route('login')->with('error', 'Akun Anda ditangguhkan.');
+            }
+
+            $user->update([
                 'google_id' => $googleUser->getId(),
-                'password' => null,
-                'role' => User::ROLE_CUSTOMER,
-                'email_verified_at' => now(),
+                'avatar' => $user->avatar ?: $googleUser->getAvatar(),
+                'email_verified_at' => $user->email_verified_at ?? now(),
             ]);
+        } else {
+            $user = $this->createGoogleUser($googleUser, $email, $role);
         }
-
-        if (! $user->email_verified_at) {
-            $user->forceFill(['email_verified_at' => now()])->save();
-        }
-
-        $user->forceFill(['last_login_at' => now()])->save();
 
         Auth::login($user, true);
-        request()->session()->regenerate();
+        $request->session()->regenerate();
+        $user->update(['last_login_at' => now()]);
 
-        $target = route('account.dashboard');
+        if ($user->hasBakulAccess() && ! $user->isMitra() && ! $user->isSuperAdmin()) {
+            session()->forget('active_role');
 
-        if ($user->isAdmin()) {
-            $target = route('admin.dashboard');
-        } elseif ($user->isSeller()) {
-            $target = route('seller.dashboard');
+            return redirect()->route('role.choose');
         }
 
-        return redirect()->intended($target)
-            ->with('status', 'Berhasil masuk dengan Google. Selamat berbelanja!');
+        session()->put('active_role', $user->role);
+
+        $profiles = app(ProfileService::class);
+
+        if (! $profiles->isComplete($user)) {
+            app(NotificationService::class)->profileIncomplete($user);
+
+            return redirect()->to($profiles->completionUrl($user))
+                ->with('warning', 'Akun Google kamu berhasil dibuat. Lengkapi profil dulu supaya bisa bertransaksi.');
+        }
+
+        return redirect()->intended(user_role_dashboard());
+    }
+
+    private function createGoogleUser($googleUser, string $email, string $role): User
+    {
+        return DB::transaction(function () use ($googleUser, $email, $role): User {
+            $name = $googleUser->getName() ?: $email;
+
+            $user = User::create([
+                'name' => $name,
+                'email' => $email,
+                'password' => Str::random(32),
+                'role' => $role,
+                'google_id' => $googleUser->getId(),
+                'avatar' => $googleUser->getAvatar(),
+                'status' => User::STATUS_ACTIVE,
+                'email_verified_at' => now(),
+            ]);
+
+            if ($role === User::ROLE_MITRA) {
+                $user->umkmProfile()->create([
+                    'business_name' => $name,
+                    'city' => 'Kabupaten Brebes',
+                    'province' => 'Jawa Tengah',
+                    'status' => 'pending',
+                ]);
+            }
+
+            if ($role === User::ROLE_BAKUL) {
+                $base = Str::slug($name) ?: 'bakul';
+                $slug = $base;
+                $i = 2;
+
+                while (BakulProfile::where('slug', $slug)->exists()) {
+                    $slug = $base.'-'.$i++;
+                }
+
+                $user->bakulProfile()->create([
+                    'store_name' => $name,
+                    'slug' => $slug,
+                    'city' => 'Kabupaten Brebes',
+                    'province' => 'Jawa Tengah',
+                    'status' => 'pending',
+                ]);
+            }
+
+            return $user;
+        });
     }
 
     /**
-     * Cookie session Laravel menempel per-host, sehingga state OAuth tidak cocok
-     * bila halaman login dibuka di `localhost` sedangkan GOOGLE_REDIRECT_URI menunjuk
-     * `127.0.0.1` (atau sebaliknya) — memicu InvalidStateException dengan pesan kosong.
-     * Di lingkungan lokal, samakan redirect_uri dengan host browser agar callback
-     * kembali ke origin yang sama dan cookie session terbawa. Produksi tetap konfigurasi.
+     * Redirect URI OAuth harus sama persis dengan origin yang sedang dibuka di browser,
+     * karena cookie session (tempat `state` disimpan) menempel per-host + per-skema.
+     * Contoh kasus gagal: halaman dibuka di https://zyura01store.web.id tetapi
+     * GOOGLE_REDIRECT_URI menunjuk nilai lain (tanpa skema / path berbeda) → Google
+     * menolak dengan redirect_uri_mismatch, atau callback kembali ke host lain sehingga
+     * InvalidStateException.
+     *
+     * Karena itu URI dibangun dari request yang masuk: 127.0.0.1:8001, localhost:8001,
+     * dan domain tunnel Cloudflare semuanya memakai origin-nya masing-masing. Skema https
+     * terdeteksi benar lewat trustProxies('*') di bootstrap/app.php (X-Forwarded-Proto).
+     * Nilai GOOGLE_REDIRECT_URI hanya dipakai sebagai cadangan bila host tidak terbaca.
+     *
+     * Daftarkan semua origin yang dipakai di Google Cloud Console → Credentials →
+     * Authorized redirect URIs:
+     *   http://127.0.0.1:8001/auth/google/callback
+     *   http://localhost:8001/auth/google/callback
+     *   https://zyura01store.web.id/auth/google/callback
      */
     private function dynamicRedirectUrl(): string
     {
         $configured = (string) config('services.google.redirect');
         $request = request();
+
         $host = $request->getHost();
-        $isLocalHost = in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true);
-        $isNgrokHost = preg_match('/(?:^|\.)ngrok(?:-free)?\.(?:app|dev|io)$/i', $host) === 1;
 
-        if (! $isLocalHost && ! $isNgrokHost) {
+        if (blank($host)) {
             return $configured;
         }
 
-        if (parse_url($configured, PHP_URL_HOST) === $host) {
-            return $configured;
-        }
-
-        return $request->getScheme().'://'.$request->getHttpHost().'/auth/google/callback';
+        return $request->getSchemeAndHttpHost().'/auth/google/callback';
     }
 }

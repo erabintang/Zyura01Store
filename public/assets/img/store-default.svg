@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Logo toko belum tersedia">
+  <rect width="320" height="320" fill="#3E2415"/>
+  <g fill="none" stroke="#F7941D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 120h136l-16 92H108z" fill="#5A3419"/>
+    <path d="M124 120a36 36 0 0 1 72 0"/>
+  </g>
+  <circle cx="128" cy="242" r="11" fill="#F7941D"/>
+  <circle cx="196" cy="242" r="11" fill="#F7941D"/>
+  <text x="160" y="176" text-anchor="middle" font-family="Verdana, sans-serif" font-size="18" font-weight="700" fill="#FFF7EC">ZYURA01</text>
+</svg>

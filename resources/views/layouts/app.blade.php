@@ -4,64 +4,48 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#04141d">
-    <meta name="description" content="@yield('meta_description', 'SMEXPO Pertamina — marketplace produk UMKM binaan Pertamina. Belanja fashion, makanan, craft, homedecor, body care, dan souvenir asli Indonesia.')">
+    <meta name="theme-color" content="#F7941D">
+    @auth
+        <meta name="user-id" content="{{ auth()->id() }}">
+    @endauth
+    <meta name="description" content="@yield('meta_description', 'ZYURA01 Store — platform pemasaran dan pemesanan produk UMKM makanan Kabupaten Brebes. Katalog transparan, kemitraan Bakul Ingser, bayar transfer/QRIS/e-wallet.')">
+    <title>@yield('title', 'ZYURA01 Store — Makanan Lezat, Belanja Jadi Mudah!')</title>
 
-    <title>@yield('title', 'SMEXPO — Marketplace UMKM Binaan Pertamina')</title>
-
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/smexpo-logo.png') }}">
-
-    {{-- Font --}}
+    <link rel="icon" href="{{ asset('assets/img/favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    {{-- Bootstrap 5 & FontAwesome lewat CDN (tanpa NPM/Vite) --}}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
-    {{-- Aset lokal. Cache-busting memakai filemtime agar browser selalu memuat versi
-         terbaru begitu file berubah — tanpa perlu mengubah ?v= secara manual saat deploy. --}}
-    <link href="{{ asset('assets/css/app.css') }}?v={{ @filemtime(public_path('assets/css/app.css')) ?: '1' }}" rel="stylesheet">
-
+    <link href="{{ asset('assets/css/zyura.css') }}?v={{ @filemtime(public_path('assets/css/zyura.css')) ?: '1' }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body class="@yield('body_class')">
+<body class="has-dock @yield('body_class')">
+    <div class="topbar">
+        <div class="wrap">
+            <span><i class="fa-solid fa-truck-fast"></i> Gratis ongkir Brebes untuk pesanan di atas Rp 150.000</span>
+            <a href="https://wa.me/6288237166905" target="_blank" rel="noopener" class="nowrap"><i class="fa-brands fa-whatsapp"></i> Customer service: 0882-3716-6905</a>
+        </div>
+    </div>
 
     @include('partials.navbar')
 
     <main>
-        @include('partials.flash')
+        <div class="wrap">
+            @include('partials.flash')
+        </div>
         @yield('content')
     </main>
 
     @include('partials.footer')
+    @include('partials.dock')
+    @include('partials.cs-whatsapp', ['dockOffset' => true])
 
-    {{-- Navigasi bawah khusus mobile --}}
-    <nav class="mobile-dock" aria-label="Navigasi utama mobile">
-        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">
-            <i class="fa-solid fa-house"></i><span>Beranda</span>
-        </a>
-        <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-table-cells-large"></i><span>Kategori</span>
-        </a>
-        <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-bag-shopping"></i><span>Keranjang</span>
-            @if (($cartCount ?? 0) > 0)
-                <em class="dock-badge">{{ $cartCount }}</em>
-            @endif
-        </a>
-        <a href="{{ auth()->check() ? route('account.orders.index') : route('login') }}" class="{{ request()->routeIs('account.orders.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-receipt"></i><span>Pesanan</span>
-        </a>
-        <a href="{{ auth()->check() ? route('account.dashboard') : route('login') }}" class="{{ request()->routeIs('account.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-user"></i><span>Akun</span>
-        </a>
-    </nav>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('assets/js/app.js') }}?v={{ @filemtime(public_path('assets/js/app.js')) ?: '1' }}"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+    <script src="{{ asset('assets/js/wysiwyg.js') }}?v={{ @filemtime(public_path('assets/js/wysiwyg.js')) ?: '1' }}" defer></script>
+    <script src="{{ asset('assets/js/vendor/sweetalert2.all.min.js') }}?v={{ @filemtime(public_path('assets/js/vendor/sweetalert2.all.min.js')) ?: '1' }}" defer></script>
+    <script src="{{ asset('assets/js/zyura.js') }}?v={{ @filemtime(public_path('assets/js/zyura.js')) ?: '1' }}" defer></script>
+    @include('partials.ai-assistant')
     @stack('scripts')
 </body>
 </html>

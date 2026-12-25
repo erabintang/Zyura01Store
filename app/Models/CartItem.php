@@ -7,20 +7,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CartItem extends Model
 {
-    protected $fillable = ['cart_id', 'product_id', 'quantity'];
+    protected $fillable = [
+        'cart_id', 'product_id', 'reseller_product_id', 'price_option_id', 'quantity', 'price_at_add',
+    ];
 
-    public function cart(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(Cart::class);
+        return ['price_at_add' => 'decimal:2'];
     }
 
-    public function product(): BelongsTo
+    public function cart(): BelongsTo            { return $this->belongsTo(Cart::class); }
+    public function product(): BelongsTo         { return $this->belongsTo(Product::class); }
+    public function resellerProduct(): BelongsTo { return $this->belongsTo(ResellerProduct::class); }
+    public function priceOption(): BelongsTo     { return $this->belongsTo(PriceOption::class); }
+
+    public function subtotal(): float
     {
-        return $this->belongsTo(Product::class);
+        return (float) $this->price_at_add * $this->quantity;
     }
 
-    public function lineTotal(): float
+    public function bakul(): ?User
     {
-        return $this->product ? $this->product->finalPrice() * $this->quantity : 0;
+        return $this->resellerProduct?->partnership?->bakulUser;
     }
 }

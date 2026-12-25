@@ -3,110 +3,130 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = [
-        'store_id', 'category_id', 'name', 'slug', 'description', 'price',
-        'discount_price', 'stock', 'sold_count', 'weight', 'condition',
-        'min_order', 'rating', 'review_count', 'is_featured', 'is_new',
-        'is_hamper', 'is_active',
+        'umkm_profile_id', 'category_id', 'name', 'slug',
+        'description', 'short_description', 'base_price', 'stock_mitra',
+        'weight', 'condition', 'min_order', 'rating', 'review_count',
+        'sold_count', 'is_featured', 'is_active', 'tags',
     ];
 
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
-            'discount_price' => 'decimal:2',
-            'rating' => 'decimal:1',
-            'is_featured' => 'boolean',
-            'is_new' => 'boolean',
-            'is_hamper' => 'boolean',
-            'is_active' => 'boolean',
+            'base_price'   => 'decimal:2',
+            'rating'       => 'decimal:2',
+            'is_featured'  => 'boolean',
+            'is_active'    => 'boolean',
+            'tags'         => 'array',
         ];
     }
 
     protected static function booted(): void
     {
-        static::creating(function (Product $product) {
-            $product->slug ??= Str::slug($product->name).'-'.Str::random(4);
+        static::creating(function (Product $p) {
+            $p->slug ??= Str::slug($p->name) . '-' . Str::random(5);
         });
     }
 
-    public function store(): BelongsTo
+    public function getRouteKeyName(): string { return 'slug'; }
+
+    // ----------------------------------------------------------------
+    // Relationships
+    // ----------------------------------------------------------------
+    public function umkmProfile(): BelongsTo { return $this->belongsTo(UmkmProfile::class); }
+    public function category(): BelongsTo    { return $this->belongsTo(Category::class); }
+    public function images(): HasMany        { return $this->hasMany(ProductImage::class)->orderBy('sort_order'); }
+    public function priceOptions(): HasMany  { return $this->hasMany(PriceOption::class); }
+    public function reviews(): HasMany       { return $this->hasMany(Review::class); }
+    public function resellerProducts(): HasMany { return $this->hasMany(ResellerProduct::class); }
+    public function orderItems(): HasMany       { return $this->hasMany(OrderItem::class); }
+    public function stockMovements(): HasMany   { return $this->hasMany(StockMovement::class); }
+
+    // ----------------------------------------------------------------
+    // Scopes
+    // ----------------------------------------------------------------
+    public function scopeActive(Builder $q): Builder
     {
-        return $this->belongsTo(Store::class);
+        return $q->where('is_active', true)
+            ->whereHas('umkmProfile', fn ($u) => $u->where('status', 'active'));
     }
 
-    public function category(): BelongsTo
+    public function scopeSearch(Builder $q, string $term): Builder
     {
-        return $this->belongsTo(Category::class);
+        return $q->where(function ($w) use ($term) {
+            $w->where('name', 'like', "%{$term}%")
+              ->orWhere('short_description', 'like', "%{$term}%")
+              ->orWhereJsonContains('tags', $term);
+        });
     }
 
-    public function images(): HasMany
+    // ----------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------
+    public function primaryImage(): ?ProductImage
     {
-        return $this->hasMany(ProductImage::class);
-    }
-
-    public function reviews(): HasMany
-    {
-        return $this->hasMany(Review::class);
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
-
-    public function scopeActive(Builder $query): Builder
-    {
-        return $query->where('is_active', true)->whereHas('store', fn ($q) => $q->where('status', 'active'));
-    }
-
-    public function finalPrice(): float
-    {
-        return (float) ($this->discount_price ?? $this->price);
-    }
-
-    public function hasDiscount(): bool
-    {
-        return $this->discount_price !== null && (float) $this->discount_price < (float) $this->price;
-    }
-
-    public function discountPercent(): int
-    {
-        if (! $this->hasDiscount() || (float) $this->price <= 0) {
-            return 0;
-        }
-
-        return (int) round((1 - $this->finalPrice() / (float) $this->price) * 100);
+        return $this->images()->where('is_primary', true)->first()
+            ?? $this->images()->first();
     }
 
     public function imageUrl(): string
     {
-        $path = $this->images()->orderBy('sort_order')->value('path');
+        $img = $this->primaryImage();
+        if ($img) {
+            if (str_starts_with($img->path, 'http')) {
+                return $img->path;
+            }
 
-        return $path ? asset($path) : asset('assets/img/products/p01.jpg');
-    }
-
-    public function isWishlisted(): bool
-    {
-        if (! auth()->check()) {
-            return false;
+            return str_starts_with($img->path, 'assets/')
+                ? asset($img->path)
+                : asset('storage/' . $img->path);
         }
-
-        return Wishlist::where('user_id', auth()->id())->where('product_id', $this->id)->exists();
+        return asset('assets/img/product-default.svg');
     }
 
-    public function priceLabel(): string
+    /**
+     * Harga jual publik terendah dari opsi harga Mitra.
+     * Harga dasar (modal Mitra) tidak pernah dipakai sebagai harga Pembeli.
+     */
+    public function lowestSellPrice(): float
     {
-        return 'Rp'.number_format($this->finalPrice(), 0, ',', '.');
+        $opt = $this->priceOptions()->where('is_active', true)->orderBy('sell_price')->first();
+
+        return $opt ? (float) $opt->sell_price : 0.0;
+    }
+
+    public function activePriceOptions()
+    {
+        return $this->priceOptions()->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))
+            ->orderBy('sell_price')
+            ->get();
+    }
+
+    /** Semua teks untuk TF-IDF recommendation engine */
+    public function contentBag(): string
+    {
+        $tags = is_array($this->tags) ? implode(' ', $this->tags) : ($this->tags ?? '');
+        return implode(' ', array_filter([
+            $this->name,
+            $this->short_description,
+            $this->category?->name,
+            $tags,
+        ]));
+    }
+
+    public function tagsArray(): array
+    {
+        return is_array($this->tags) ? $this->tags : [];
     }
 }

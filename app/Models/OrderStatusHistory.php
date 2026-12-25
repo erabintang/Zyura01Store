@@ -7,14 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderStatusHistory extends Model
 {
-    protected $fillable = ['order_id', 'status', 'note', 'actor'];
+    protected $fillable = ['order_id', 'status', 'note', 'actor_type', 'actor_id'];
 
-    public function order(): BelongsTo
-    {
-        return $this->belongsTo(Order::class);
-    }
+    public function order(): BelongsTo { return $this->belongsTo(Order::class); }
 
-    public function label(): string
+    public function statusLabel(): string
     {
         return Order::LABELS[$this->status] ?? $this->status;
     }

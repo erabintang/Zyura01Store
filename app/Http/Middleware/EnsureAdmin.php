@@ -10,10 +10,12 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user() || ! $request->user()->isAdmin()) {
-            abort(403, 'Hanya super admin yang dapat mengakses halaman ini.');
+        if (! $request->user()?->isSuperAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Akses ditolak.'], 403);
+            }
+            abort(403, 'Halaman ini hanya untuk Admin Web.');
         }
-
         return $next($request);
     }
 }

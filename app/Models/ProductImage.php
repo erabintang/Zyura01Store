@@ -4,13 +4,30 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
-    protected $fillable = ['product_id', 'path', 'sort_order'];
+    protected $fillable = ['product_id', 'path', 'alt_text', 'sort_order', 'is_primary'];
 
-    public function product(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(Product::class);
+        return ['is_primary' => 'boolean'];
+    }
+
+    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+
+    public function url(): string
+    {
+        if (str_starts_with($this->path, 'http')) {
+            return $this->path;
+        }
+
+        // Gambar bawaan (seeder) disimpan di public/assets, bukan di storage publik.
+        if (str_starts_with($this->path, 'assets/')) {
+            return asset($this->path);
+        }
+
+        return Storage::disk('public')->url($this->path);
     }
 }

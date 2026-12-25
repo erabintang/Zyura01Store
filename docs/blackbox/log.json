@@ -1,0 +1,722 @@
+[
+  {
+    "role": "guest",
+    "url": "/",
+    "title": "ZYURA01 Store — Makanan Lezat, Belanja Jadi Mudah!",
+    "files": [
+      "pc-01-beranda.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/produk",
+    "title": "Katalog Produk UMKM — ZYURA01 Store",
+    "files": [
+      "pc-02-katalog.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/produk/keripik-singkong",
+    "title": "Keripik Singkong Pedas Bu Tini 200g — ZYURA01 Store",
+    "files": [
+      "pc-03-detail-produk.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/kategori/bumbu-rempah",
+    "title": "Bumbu &amp; Rempah — Katalog ZYURA01",
+    "files": [
+      "pc-04-kategori.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/keranjang",
+    "title": "Keranjang — ZYURA01 Store",
+    "files": [
+      "pc-05-keranjang-tamu.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/masuk",
+    "title": "Masuk — ZYURA01 Store",
+    "files": [
+      "pc-06-masuk.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/daftar",
+    "title": "Daftar Akun Pembeli — ZYURA01 Store",
+    "files": [
+      "pc-07-daftar.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/mitra/daftar",
+    "title": "Daftar Mitra UMKM — ZYURA01 Store",
+    "files": [
+      "pc-08-daftar-mitra.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/gabung-bakul/daftar",
+    "title": "Gabung Bakul Ingser — ZYURA01 Store",
+    "files": [
+      "pc-09-daftar-bakul.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/cara-kerja",
+    "title": "Cara Kerja — ZYURA01 Store",
+    "files": [
+      "pc-10-cara-kerja.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/tentang",
+    "title": "Tentang ZYURA01 Store",
+    "files": [
+      "pc-11-tentang.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/syarat-ketentuan",
+    "title": "Syarat &amp; Ketentuan — ZYURA01 Store",
+    "files": [
+      "pc-12-syarat.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/umkm/dapur-bu-tini",
+    "title": "Dapur Bu Tini — Mitra UMKM ZYURA01",
+    "files": [
+      "pc-13-toko-mitra.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/toko/toko-barokah",
+    "title": "Toko Barokah Brebes — Toko Bakul ZYURA01",
+    "files": [
+      "pc-14-toko-bakul.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/halaman-tidak-ada",
+    "title": "Not Found",
+    "files": [
+      "pc-15-404.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/admin/masuk",
+    "title": "Masuk Admin Web — ZYURA01 Store",
+    "files": [
+      "pc-16-masuk-admin.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun",
+    "title": "Dasbor Pembeli — ZYURA01 Store",
+    "files": [
+      "pc-20-akun-dasbor.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/profil",
+    "title": "Profil Akun — ZYURA01 Store",
+    "files": [
+      "pc-21-akun-profil.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/alamat",
+    "title": "Alamat Pengiriman — ZYURA01 Store",
+    "files": [
+      "pc-22-akun-alamat.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/wishlist",
+    "title": "Wishlist — ZYURA01 Store",
+    "files": [
+      "pc-23-akun-wishlist.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/pesanan",
+    "title": "Pesanan Saya — ZYURA01 Store",
+    "files": [
+      "pc-24-akun-pesanan.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/pesanan/ZYR-261206-3CH1Y",
+    "title": "Pesanan ZYR-261206-3CH1Y — ZYURA01 Store",
+    "files": [
+      "pc-25-akun-pesanan-detail.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/notifikasi",
+    "title": "Notifikasi — ZYURA01 Store",
+    "files": [
+      "pc-26-akun-notifikasi.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/keranjang",
+    "title": "Keranjang — ZYURA01 Store",
+    "files": [
+      "pc-27-keranjang.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/checkout",
+    "title": "Checkout — ZYURA01 Store",
+    "files": [
+      "pc-28-checkout.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/pesanan/ZYR-261206-3CH1Y/bayar",
+    "title": "Konfirmasi Pembayaran ZYR-261206-3CH1Y — ZYURA01 Store",
+    "files": [
+      "pc-28-pay-thankyou.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/",
+    "title": "ZYURA01 Store — Makanan Lezat, Belanja Jadi Mudah!",
+    "files": [
+      "pc-29-chatbot.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra",
+    "title": "Dasbor Mitra — ZYURA01 Store",
+    "files": [
+      "pc-30-mitra-dasbor.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/produk",
+    "title": "Produk Mitra — ZYURA01 Store",
+    "files": [
+      "pc-31-mitra-produk.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/produk/baru",
+    "title": "Produk Baru — ZYURA01 Store",
+    "files": [
+      "pc-32-mitra-produk-baru.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/produk/keripik-singkong/edit",
+    "title": "Edit Produk — ZYURA01 Store",
+    "files": [
+      "pc-33-mitra-produk-edit.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/kemitraan",
+    "title": "Kemitraan — ZYURA01 Store",
+    "files": [
+      "pc-34-mitra-kemitraan.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/kemitraan/1",
+    "title": "Detail Kemitraan — ZYURA01 Store",
+    "files": [
+      "pc-35-mitra-kemitraan-detail.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/restock",
+    "title": "Permintaan Restock — ZYURA01 Store",
+    "files": [
+      "pc-36-mitra-restock.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/distribusi",
+    "title": "Distribusi Stok — ZYURA01 Store",
+    "files": [
+      "pc-37-mitra-distribusi.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/distribusi/baru",
+    "title": "Catat Distribusi — ZYURA01 Store",
+    "files": [
+      "pc-38-mitra-distribusi-baru.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/pesanan",
+    "title": "Pesanan Masuk — ZYURA01 Store",
+    "files": [
+      "pc-39-mitra-pesanan.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/pesanan/ZYR-261127-UIVBS",
+    "title": "Pesanan ZYR-261127-UIVBS — ZYURA01 Store",
+    "files": [
+      "pc-40-mitra-pesanan-detail.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/setoran",
+    "title": "Setoran Bakul — ZYURA01 Store",
+    "files": [
+      "pc-41-mitra-setoran.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/setoran/1",
+    "title": "Setoran STL-261206-0ZJIS — ZYURA01 Store",
+    "files": [
+      "pc-42-mitra-setoran-detail.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/toko",
+    "title": "Profil Toko Mitra — ZYURA01 Store",
+    "files": [
+      "pc-43-mitra-toko.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra",
+    "title": "Dasbor Mitra — ZYURA01 Store",
+    "files": [
+      "pc-44-tutorial-langkah-1.png",
+      "pc-44-tutorial-langkah-2.png",
+      "pc-44-tutorial-langkah-3.png",
+      "pc-44-tutorial-langkah-4.png",
+      "pc-44-tutorial-langkah-5.png",
+      "pc-44-tutorial-langkah-6.png",
+      "pc-44-tutorial-langkah-7.png",
+      "pc-44-tutorial-langkah-8.png",
+      "pc-44-tutorial-langkah-9.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul",
+    "title": "Dasbor Bakul — ZYURA01 Store",
+    "files": [
+      "pc-50-bakul-dasbor.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/etalase",
+    "title": "Etalase Bakul — ZYURA01 Store",
+    "files": [
+      "pc-51-bakul-etalase.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/restock",
+    "title": "Restock Stok — ZYURA01 Store",
+    "files": [
+      "pc-52-bakul-restock.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/restock/baru",
+    "title": "Minta Restock — ZYURA01 Store",
+    "files": [
+      "pc-53-bakul-restock-baru.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/kemitraan",
+    "title": "Kemitraan Bakul — ZYURA01 Store",
+    "files": [
+      "pc-54-bakul-kemitraan.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/kemitraan/1",
+    "title": "Detail Kemitraan — ZYURA01 Store",
+    "files": [
+      "pc-55-bakul-kemitraan-detail.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/kemitraan/1/perjanjian",
+    "title": "Perjanjian Kemitraan — ZYURA01 Store",
+    "files": [
+      "pc-56-bakul-perjanjian.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/pesanan",
+    "title": "Pesanan Toko — ZYURA01 Store",
+    "files": [
+      "pc-57-bakul-pesanan.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/pesanan/ZYR-261127-UIVBS",
+    "title": "Pesanan ZYR-261127-UIVBS — ZYURA01 Store",
+    "files": [
+      "pc-58-bakul-pesanan-detail.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/konfirmasi-bayar",
+    "title": "Konfirmasi Pembayaran — ZYURA01 Store",
+    "files": [
+      "pc-60-bakul-konfirmasi.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/setoran",
+    "title": "Setoran ke Mitra — ZYURA01 Store",
+    "files": [
+      "pc-61-bakul-setoran.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/toko",
+    "title": "Profil Toko Bakul — ZYURA01 Store",
+    "files": [
+      "pc-62-bakul-toko.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin",
+    "title": "Dasbor Admin Web — ZYURA01 Store",
+    "files": [
+      "pc-70-admin-dasbor.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pengguna",
+    "title": "Kelola Pengguna — ZYURA01 Store",
+    "files": [
+      "pc-71-admin-pengguna.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pengguna/baru",
+    "title": "Akun Baru — ZYURA01 Store",
+    "files": [
+      "pc-72-admin-pengguna-baru.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pengguna/6/edit",
+    "title": "Edit Akun — ZYURA01 Store",
+    "files": [
+      "pc-73-admin-pengguna-edit.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/mitra",
+    "title": "Mitra UMKM — ZYURA01 Store",
+    "files": [
+      "pc-74-admin-mitra.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/bakul",
+    "title": "Bakul Ingser — ZYURA01 Store",
+    "files": [
+      "pc-75-admin-bakul.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/restock",
+    "title": "Restock — ZYURA01 Store",
+    "files": [
+      "pc-76-admin-restock.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/kategori",
+    "title": "Kategori Produk — ZYURA01 Store",
+    "files": [
+      "pc-77-admin-kategori.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/wilayah",
+    "title": "Wilayah Layanan — ZYURA01 Store",
+    "files": [
+      "pc-78-admin-wilayah.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/produk",
+    "title": "Semua Produk — ZYURA01 Store",
+    "files": [
+      "pc-79-admin-produk.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pesanan",
+    "title": "Semua Pesanan — ZYURA01 Store",
+    "files": [
+      "pc-80-admin-pesanan.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pesanan/ZYR-261127-UIVBS",
+    "title": "Pesanan ZYR-261127-UIVBS — ZYURA01 Store",
+    "files": [
+      "pc-81-admin-pesanan-detail.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/konfirmasi-bayar",
+    "title": "Dashboard Submission Pembayaran — ZYURA01 Store",
+    "files": [
+      "pc-82-admin-konfirmasi.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/setoran",
+    "title": "Setoran &amp; Piutang — ZYURA01 Store",
+    "files": [
+      "pc-83-admin-setoran.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/biaya-layanan",
+    "title": "Biaya Layanan Platform — ZYURA01 Store",
+    "files": [
+      "pc-84-admin-biaya.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/pengaturan",
+    "title": "Pengaturan Pembayaran — ZYURA01 Store",
+    "files": [
+      "pc-85-admin-pengaturan.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/basis-data",
+    "title": "Basis Data — ZYURA01 Store",
+    "files": [
+      "pc-86-admin-basisdata.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/basis-data/tabel/users",
+    "title": "Tabel users — ZYURA01 Store",
+    "files": [
+      "pc-87-admin-tabel-users.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/laporan",
+    "title": "Laporan Ekspor — ZYURA01 Store",
+    "files": [
+      "pc-88-admin-laporan.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/",
+    "title": "ZYURA01 Store — Makanan Lezat, Belanja Jadi Mudah!",
+    "files": [
+      "android-01-beranda.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/produk",
+    "title": "Katalog Produk UMKM — ZYURA01 Store",
+    "files": [
+      "android-02-katalog.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/produk/keripik-singkong",
+    "title": "Keripik Singkong Pedas Bu Tini 200g — ZYURA01 Store",
+    "files": [
+      "android-03-detail-produk.png"
+    ]
+  },
+  {
+    "role": "guest",
+    "url": "/masuk",
+    "title": "Masuk — ZYURA01 Store",
+    "files": [
+      "android-04-masuk.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun",
+    "title": "Dasbor Pembeli — ZYURA01 Store",
+    "files": [
+      "android-05-akun.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/akun/pesanan",
+    "title": "Pesanan Saya — ZYURA01 Store",
+    "files": [
+      "android-06-pesanan.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/keranjang",
+    "title": "Keranjang — ZYURA01 Store",
+    "files": [
+      "android-07-keranjang.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/checkout",
+    "title": "Checkout — ZYURA01 Store",
+    "files": [
+      "android-08-checkout.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/pesanan/ZYR-261206-3CH1Y/bayar",
+    "title": "Konfirmasi Pembayaran ZYR-261206-3CH1Y — ZYURA01 Store",
+    "files": [
+      "android-09-pay-thankyou.png"
+    ]
+  },
+  {
+    "role": "buyer",
+    "url": "/",
+    "title": "ZYURA01 Store — Makanan Lezat, Belanja Jadi Mudah!",
+    "files": [
+      "android-10-chatbot.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra",
+    "title": "Dasbor Mitra — ZYURA01 Store",
+    "files": [
+      "android-11-mitra.png"
+    ]
+  },
+  {
+    "role": "mitra",
+    "url": "/mitra/produk",
+    "title": "Produk Mitra — ZYURA01 Store",
+    "files": [
+      "android-12-mitra-produk.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul",
+    "title": "Dasbor Bakul — ZYURA01 Store",
+    "files": [
+      "android-13-bakul.png"
+    ]
+  },
+  {
+    "role": "bakul",
+    "url": "/bakul/etalase",
+    "title": "Etalase Bakul — ZYURA01 Store",
+    "files": [
+      "android-14-bakul-etalase.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin",
+    "title": "Dasbor Admin Web — ZYURA01 Store",
+    "files": [
+      "android-15-admin.png"
+    ]
+  },
+  {
+    "role": "admin",
+    "url": "/admin/basis-data/tabel/users",
+    "title": "Tabel users — ZYURA01 Store",
+    "files": [
+      "android-16-admin-tabel.png"
+    ]
+  }
+]

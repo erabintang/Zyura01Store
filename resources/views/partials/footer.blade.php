@@ -1,71 +1,50 @@
-<footer class="site-footer">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-4 col-md-6">
-                <div class="footer-brand">
-                    <img src="{{ asset('assets/img/smexpo-logo.png') }}" alt="SMEXPO" class="brand-mark" style="width:34px;height:34px;">
-                    <span class="brand-text">
-                        <span class="brand-name">SMEXPO<span>.</span></span>
-                        <span class="brand-sub">UMKM Binaan Pertamina</span>
-                    </span>
-                </div>
-                <p class="footer-about">
-                    SMEXPO adalah marketplace resmi produk UMKM binaan Pertamina. Kami menghubungkan
-                    perajin dan pelaku usaha lokal dengan pembeli di seluruh Indonesia.
+<footer class="footer">
+    <div class="wrap">
+        <div class="footer__grid">
+            <div>
+                <a href="{{ route('home') }}" class="brand">
+                    @include('partials.brand-mark', ['size' => 36])
+                    <span class="brand__text" style="color:#fff;">ZYURA<span>01</span> STORE</span>
+                </a>
+                <p class="small" style="margin-top:12px;max-width:34ch;color:#D9BFA3;">
+                    Platform pemasaran & pemesanan produk UMKM makanan Kabupaten Brebes dengan model kemitraan Bakul Ingser.
                 </p>
-                <div class="socials mt-3">
-                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-                </div>
             </div>
 
-            <div class="col-lg-2 col-md-3 col-6">
-                <h6 class="footer-title">Belanja</h6>
-                <ul class="footer-links">
-                    <li><a href="{{ route('products.index') }}">Semua Produk</a></li>
-                    <li><a href="{{ route('products.index', ['hampers' => 1]) }}">Hampers Lebaran</a></li>
-                    <li><a href="{{ route('products.index', ['sort' => 'popular']) }}">Paling Laris</a></li>
-                    <li><a href="{{ route('products.index', ['sort' => 'newest']) }}">Produk Terbaru</a></li>
-                    <li><a href="{{ route('stores.index') }}">Rekomendasi Toko</a></li>
+            <div>
+                <h4>Belanja</h4>
+                <ul>
+                    <li><a href="{{ route('catalog.index') }}">Katalog produk</a></li>
+                    <li><a href="{{ route('catalog.index', ['tersedia' => 1]) }}">Stok siap kirim</a></li>
+                    <li><a href="{{ route('cart.index') }}">Keranjang</a></li>
+                    <li><a href="{{ auth()->check() ? route('buyer.orders.index') : route('login') }}">Status pesanan</a></li>
                 </ul>
             </div>
 
-            <div class="col-lg-2 col-md-3 col-6">
-                <h6 class="footer-title">Kategori</h6>
-                <ul class="footer-links">
-                    <li><a href="{{ route('products.index', ['category' => 'fashion']) }}">Fashion</a></li>
-                    <li><a href="{{ route('products.index', ['category' => 'food-beverages']) }}">Food &amp; Beverages</a></li>
-                    <li><a href="{{ route('products.index', ['category' => 'craft']) }}">Craft</a></li>
-                    <li><a href="{{ route('products.index', ['category' => 'homedecor']) }}">Homedecor</a></li>
-                    <li><a href="{{ route('products.index', ['category' => 'body-health-care']) }}">Body &amp; Health Care</a></li>
-                    <li><a href="{{ route('products.index', ['category' => 'souvenir']) }}">Souvenir</a></li>
+            <div>
+                <h4>Kemitraan</h4>
+                <ul>
+                    <li><a href="{{ route('pages.join-bakul') }}">Gabung Bakul Ingser</a></li>
+                    <li><a href="{{ route('pages.how') }}">Alur kemitraan</a></li>
+                    <li><a href="{{ route('register') }}">Daftar akun</a></li>
+                    <li><a href="{{ route('login') }}">Masuk panel</a></li>
                 </ul>
             </div>
 
-            <div class="col-lg-4 col-md-12">
-                <h6 class="footer-title">Bantuan &amp; Informasi</h6>
-                <ul class="footer-links">
-                    <li><a href="{{ route('pages.about') }}">Tentang SMEXPO</a></li>
-                    <li><a href="{{ route('pages.help') }}">Pusat Bantuan</a></li>
-                    <li><a href="{{ route('pages.terms') }}">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="{{ route('seller.create') }}">Daftar Toko Gratis</a></li>
+            <div>
+                <h4>Bantuan</h4>
+                <ul>
+                    <li><a href="{{ route('pages.terms') }}">Syarat & ketentuan</a></li>
+                    <li><a href="{{ route('pages.about') }}">Tentang kami</a></li>
+                    <li><a href="https://wa.me/6288237166905" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Customer service: 0882-3716-6905</a></li>
+                    <li>Brebes, Jawa Tengah</li>
                 </ul>
-                <h6 class="footer-title mt-3">Metode Pembayaran</h6>
-                <div class="footer-pay">
-                    <span>BRIVA</span><span>BNI</span><span>Mandiri</span><span>PermataBank</span><span>GoPay</span>
-                </div>
-                <h6 class="footer-title mt-3">Pengiriman</h6>
-                <div class="footer-pay">
-                    <span>Gojek</span><span>GrabExpress</span><span>Deliveree</span><span>JNE</span>
-                </div>
             </div>
         </div>
 
-        <div class="footer-bottom">
-            <span>&copy; {{ date('Y') }} SMEXPO — PT Pertamina (Persero). Seluruh hak cipta dilindungi.</span>
-            <span>Marketplace UMKM Binaan Pertamina · Dibangun dengan Laravel {{ Illuminate\Foundation\Application::VERSION }}</span>
+        <div class="footer__bottom">
+            <span>&copy; {{ date('Y') }} {{ $brandName }}. Dibangun dengan Laravel 12 · Blade · CSS vanilla.</span>
+            <span>Transfer bank · QRIS · E-Wallet Virtual Account</span>
         </div>
     </div>
 </footer>

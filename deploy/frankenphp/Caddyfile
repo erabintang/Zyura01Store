@@ -1,0 +1,53 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		# Worker mode: aplikasi Laravel tetap hidup di memori antar request,
+		# jadi pindah halaman tidak perlu boot ulang framework.
+		worker {
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+			{$CADDY_SERVER_WATCH_DIRECTIVES}
+		}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$CADDY_SERVER_SERVER_NAME} {
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+	}
+
+	# Kompresi semua respons teks (HTML/CSS/JS/JSON).
+	@compressible not path /.well-known/mercure
+
+	# Aset statis ber-hash/berversi aman di-cache lama oleh browser.
+	@immutable path /assets/* /storage/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# Halaman dinamis: cache 0 detik, tapi browser tidak perlu revalidasi blokir.
+	@dynamic not path /assets/* /storage/*
+	header @dynamic Cache-Control "no-cache"
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		encode @compressible zstd br gzip
+
+		{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+			resolve_root_symlink
+		}
+	}
+}

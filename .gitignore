@@ -1,8 +1,8 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -22,6 +22,15 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-.env
-.env.bak-audit
-.env.bak-audit
+
+# phpMyAdmin portabel: alat pihak ketiga, bukan kode proyek. Jangan commit.
+/public/phpmyadmin/
+
+# Mesin & data MariaDB milik proyek (dibuat ulang oleh zyura:setup).
+/storage/mysql/
+
+# Dump SQL, arsip ZIP, lampiran obrolan, dan berkas kerja agen.
+/storage/backups/
+/app.zip
+/.cloud-attachments/
+/.freebuff/
