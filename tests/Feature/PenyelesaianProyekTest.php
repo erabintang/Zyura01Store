@@ -385,6 +385,21 @@ class PenyelesaianProyekTest extends TestCase
         $this->assertStringNotContainsString('**', $replyAi);
     }
 
+    public function test_chatbot_tampil_dan_bisa_dipakai_tanpa_login(): void
+    {
+        config(['ai.google.api_key' => null]);
+
+        // Pengunjung yang belum masuk tetap melihat tombol chatbot di beranda.
+        $this->get('/')->assertOk()->assertSee('id="zyura-ai-fab"', false);
+
+        // Dan endpoint chat bisa dipanggil tanpa login.
+        $reply = $this->postJson('/api/ai/chat', ['message' => 'rekomendasi keripik singkong'])
+            ->assertOk()
+            ->json('reply');
+
+        $this->assertStringContainsString('Keripik Singkong', $reply);
+    }
+
     public function test_rekomendasi_tidak_menampilkan_produk_yang_stoknya_habis(): void
     {
         $service = app(RecommendationService::class);

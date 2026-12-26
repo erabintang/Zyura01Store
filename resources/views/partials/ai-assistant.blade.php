@@ -1,12 +1,4 @@
-@auth
-@php
-    // Peran yang dipakai untuk langkah panduan (Bakul bisa sedang mode Pembeli).
-    $tourUser = auth()->user();
-    $tourRole = $tourUser?->isBakul() && session('active_role') === 'pembeli'
-        ? 'pembeli'
-        : ($tourUser?->role ?? 'pembeli');
-@endphp
-
+{{-- Chatbot tampil untuk semua pengunjung, baik yang sudah masuk maupun belum. --}}
 <div id="zyura-ai" class="zyura-ai" aria-live="polite">
     <button type="button" class="zyura-ai__fab" id="zyura-ai-fab" aria-label="Buka asisten AI">
         <i class="fa-solid fa-robot"></i>
@@ -33,6 +25,15 @@
     </div>
 </div>
 
+@auth
+@php
+    // Peran yang dipakai untuk langkah panduan (Bakul bisa sedang mode Pembeli).
+    $tourUser = auth()->user();
+    $tourRole = $tourUser?->isBakul() && session('active_role') === 'pembeli'
+        ? 'pembeli'
+        : ($tourUser?->role ?? 'pembeli');
+@endphp
+
 <div id="zyura-tour" class="ztour" role="dialog" aria-modal="true" aria-labelledby="ztour-title"
      data-role="{{ $tourRole }}" data-user="{{ $tourUser?->id }}" hidden>
     <div class="ztour__spot" data-tour-spot aria-hidden="true"></div>
@@ -51,6 +52,8 @@
         </div>
     </div>
 </div>
+
+@endauth
 
 <style>
 .zyura-ai { position: fixed; right: 18px; bottom: 78px; z-index: 9990; font-family: inherit; }
@@ -90,4 +93,3 @@
 .ztour__nav { margin-left: auto; display: flex; gap: 6px; }
 .ztour__nav .btn[disabled] { opacity: .45; cursor: not-allowed; }
 </style>
-@endauth

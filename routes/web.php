@@ -106,8 +106,8 @@ Route::middleware('auth')->prefix('unggah')->name('upload.')->group(function ():
     Route::post('/gabung', [ChunkUploadController::class, 'complete'])->name('complete');
 });
 
-// Asisten AI (chat + text-to-speech) — hanya pengguna terautentikasi.
-Route::middleware('auth')->prefix('api/ai')->name('ai.')->group(function (): void {
+// Asisten AI (chat + text-to-speech) — bisa dipakai semua pengunjung, dibatasi lajunya.
+Route::middleware('throttle:30,1')->prefix('api/ai')->name('ai.')->group(function (): void {
     Route::post('/chat', [\App\Http\Controllers\Api\AiController::class, 'chat'])->name('chat');
     Route::post('/tts', [\App\Http\Controllers\Api\AiController::class, 'tts'])->name('tts');
 });

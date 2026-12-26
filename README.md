@@ -97,8 +97,23 @@ teks siap salin guna promosi di WhatsApp.
 
 ### i. Chatbot & rekomendasi
 Chatbot (`AiAssistantService`) memakai produk dari basis data + fallback lokal dan mengeluarkan
-teks bersih tanpa Markdown. Rekomendasi memakai **Content-Based Filtering (TF-IDF + cosine)** dan
-hanya menampilkan produk berstok.
+teks bersih tanpa Markdown. Tombol chatbot tampil untuk semua pengunjung (tanpa wajib login);
+endpoint `/api/ai/chat` dan `/api/ai/tts` dibatasi 30 permintaan per menit. Bila layanan TTS server
+belum diatur/gagal, jawaban dibacakan dengan suara bawaan browser (Web Speech API `id-ID`).
+Rekomendasi memakai **Content-Based Filtering (TF-IDF + cosine)** dan hanya menampilkan produk
+berstok.
+
+### j. Unggah berkas berpotongan (chunk)
+Gambar produk Mitra (maks 8 × 5 MB) dan video reels Bakul (maks 80 MB) diunggah per potongan
+512 KB ke `/unggah/potongan`, lalu digabung di `/unggah/gabung` yang menghasilkan token sekali
+pakai untuk formulir. Video hanya diterima untuk akun Bakul. Form produk juga tetap mendukung
+unggah biasa bila JavaScript nonaktif.
+
+### k. Reels promosi Bakul
+Bakul membuat reels lewat `/bakul/reels` (video MP4/WebM, deskripsi wajib, menandai 1–6 produk
+miliknya sendiri). Video aktif tampil di `/reels` dengan gulir vertikal ala media sosial, suara
+bisa dinyalakan lewat tombol, deskripsi, kartu produk, dan tautan toko. Video distream lewat
+`/reels/{reel}/video` dengan dukungan Range.
 
 ---
 
@@ -206,21 +221,23 @@ app/
                                       DatabaseRunner
   Support/                            helper global (termasuk relative_url, public_email_url)
 config/zyura.php                      aturan domain (peran, status, biaya, kurir, unggahan, public_url)
-database/migrations/                  21 migrasi
+database/migrations/                  22 migrasi
 database/seeders/                     data demo lengkap (2 Mitra, 2 Bakul, 1 Pembeli, 14 produk, 5 pesanan)
-resources/views/                      103 halaman Blade (publik, panel per peran, email, galat)
+resources/views/                      107 halaman Blade (publik, panel per peran, email, galat)
 public/assets/                        CSS & JS tanpa build step
 public/phpmyadmin/                    phpMyAdmin portabel (di-gitignore)
-routes/web.php                        177 rute, dikelompokkan per peran
+routes/web.php                        176 rute, dikelompokkan per peran
 routes/console.php                    jadwal zyura:expire-orders tiap 10 menit
-tests/Feature/                        4 berkas uji fitur (ApplicationTest, PanelAuditTest,
-                                      PerbaikanTahap1Test, PenyelesaianProyekTest)
+tests/Feature/                        5 berkas uji fitur (ApplicationTest, PanelAuditTest,
+                                      PerbaikanTahap1Test, PenyelesaianProyekTest,
+                                      UnggahBerkasDanReelsTest)
 konfigurasi-server/                   contoh konfigurasi server opsional:
   apache/httpd.conf                   Apache (spesifik mesin pengembang)
   frankenphp/Caddyfile + README.md    FrankenPHP/Octane
 jalankan.bat                          menyalakan MariaDB, aplikasi, penjadwal, tunnel, browser
 matikan-aplikasi.bat                  mematikan server, penjadwal, dan MariaDB dengan aman
 docs/
+  BUKU-MANUAL-ZYURA01-STORE.md        buku manual lengkap semua peran & alur bisnis
   panduan-pengujian-blackbox.md       hasil & langkah uji blackbox
   panduan-perawatan-aplikasi.md       backup, pemulihan, perawatan, penanganan MariaDB
   panduan-demo-sidang.md              skenario & persiapan demo
@@ -249,7 +266,7 @@ menjalankan aplikasi sehari-hari (cukup `jalankan.bat`).
   dihapus dari folder publik.
 - **Panel basis data admin** hanya membaca lewat query builder; tidak ada kotak SQL bebas.
 - **Halaman galat** 403/404/500 tersedia dalam bahasa Indonesia.
-- **Test**: `php artisan test` — 4 berkas uji fitur, **33 test lulus (217 assertion)** pada
+- **Test**: `php artisan test` — 5 berkas uji fitur, **38 test lulus (285 assertion)** pada
   SQLite `:memory:` (`RefreshDatabase`); tidak menyentuh data asli.
 - **Format kode**: `vendor/bin/pint`.
 
@@ -286,5 +303,6 @@ Biaya layanan diatur lewat `PLATFORM_FEE_MIN` / `PLATFORM_FEE_MAX` (default 500�
 - Tampilan ponsel sudah disesuaikan (CSS responsif); tombol chatbot tidak menutupi konten.
 - Bila `public/storage` tidak bisa dibuat (umum di Windows tanpa hak symlink), berkas publik
   tetap dilayani rute `/storage/{path}`.
-- Untuk panduan operasional lengkap mulai dari menjalankan, backup, demo, sampai tunnel, lihat
-  berkas di folder `docs/`.
+- Untuk panduan lengkap semua peran, alur bisnis, dan cara memakai aplikasi, buka
+  **`docs/BUKU-MANUAL-ZYURA01-STORE.md`**. Panduan operasional lain (backup, demo, tunnel) ada di
+  folder `docs/`.
