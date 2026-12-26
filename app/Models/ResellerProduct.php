@@ -32,6 +32,22 @@ class ResellerProduct extends Model
             : (float) ($this->product?->base_price ?? 0);
     }
 
+    /**
+     * Harga dasar yang berlaku saat stok terakhir diserahkan Mitra ke Bakul.
+     * Mengikuti snapshot distribusi, bukan harga dasar produk yang mungkin sudah berubah.
+     */
+    public function basePriceSnapshot(): float
+    {
+        $snapshot = Distribution::where('partnership_id', $this->partnership_id)
+            ->where('product_id', $this->product_id)
+            ->latest('id')
+            ->value('base_price_snapshot');
+
+        return $snapshot !== null
+            ? (float) $snapshot
+            : (float) ($this->product?->base_price ?? 0);
+    }
+
     public function bakul()
     {
         return $this->partnership?->bakulUser;

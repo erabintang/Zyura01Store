@@ -26,6 +26,24 @@ class CartItem extends Model
         return (float) $this->price_at_add * $this->quantity;
     }
 
+    /** Harga jual etalase saat ini (bisa berbeda dari harga saat masuk keranjang). */
+    public function currentPrice(): float
+    {
+        return $this->resellerProduct
+            ? (float) $this->resellerProduct->sellPrice()
+            : (float) $this->price_at_add;
+    }
+
+    public function hasPriceChanged(): bool
+    {
+        return round($this->currentPrice(), 2) !== round((float) $this->price_at_add, 2);
+    }
+
+    public function currentSubtotal(): float
+    {
+        return $this->currentPrice() * $this->quantity;
+    }
+
     public function bakul(): ?User
     {
         return $this->resellerProduct?->partnership?->bakulUser;

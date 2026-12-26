@@ -24,7 +24,7 @@ php artisan octane:frankenphp \
   --host=127.0.0.1 \
   --port=8001 \
   --workers=auto \
-  --caddyfile=deploy/frankenphp/Caddyfile
+  --caddyfile=konfigurasi-server/frankenphp/Caddyfile
 ```
 
 Buka `http://127.0.0.1:8001`.
@@ -32,13 +32,13 @@ Buka `http://127.0.0.1:8001`.
 Untuk HTTPS/HTTP2/HTTP3 otomatis (butuh domain publik):
 
 ```bash
-php artisan octane:frankenphp --https --http-redirect --caddyfile=deploy/frankenphp/Caddyfile
+php artisan octane:frankenphp --https --http-redirect --caddyfile=konfigurasi-server/frankenphp/Caddyfile
 ```
 
 ## Menjalankan di Linux/VPS
 
 ```bash
-frankenphp run --config deploy/frankenphp/Caddyfile --env SERVER_NAME=zyura01.example.com
+frankenphp run --config konfigurasi-server/frankenphp/Caddyfile --env SERVER_NAME=zyura01.example.com
 ```
 
 `SERVER_NAME` diisi domain produksi; Caddy mengurus sertifikat TLS.

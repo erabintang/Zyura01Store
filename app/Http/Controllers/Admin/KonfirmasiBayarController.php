@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentConfirmation;
 use App\Services\PaymentConfirmationService;
+use App\Services\ProofStorageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class KonfirmasiBayarController extends Controller
 {
-    public function __construct(private readonly PaymentConfirmationService $payments) {}
+    public function __construct(
+        private readonly PaymentConfirmationService $payments,
+        private readonly ProofStorageService $proofs,
+    ) {}
 
     public function index(Request $request)
     {
@@ -48,13 +51,7 @@ class KonfirmasiBayarController extends Controller
     {
         abort_unless($confirmation->proof_file, 404);
 
-        $path = Storage::disk('public')->path($confirmation->proof_file);
-
-        abort_unless(is_file($path), 404);
-
-        return $confirmation->isPdf()
-            ? response()->file($path, ['Content-Type' => 'application/pdf'])
-            : response()->file($path);
+        return $this->proofs->response($confirmation->proof_file);
     }
 
     public function verify(Request $request, PaymentConfirmation $confirmation)

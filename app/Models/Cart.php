@@ -15,7 +15,7 @@ class Cart extends Model
 
     public function total(): float
     {
-        return $this->items->sum(fn ($i) => $i->price_at_add * $i->quantity);
+        return $this->items->sum(fn ($i) => $i->currentSubtotal());
     }
 
     public function count(): int

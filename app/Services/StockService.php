@@ -8,6 +8,8 @@ use App\Models\PriceOption;
 use App\Models\Product;
 use App\Models\ResellerProduct;
 use App\Models\StockMovement;
+use App\Models\StockReturn;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class StockService
@@ -97,7 +99,7 @@ class StockService
     /**
      * Kurangi stok Bakul saat terjadi penjualan (dipanggil dari OrderService).
      */
-    public function deductBakulStock(ResellerProduct $rp, int $qty, int $orderId): void
+    public function deductBakulStock(ResellerProduct $rp, int $qty, ?int $orderId = null, ?string $notes = null): void
     {
         // Lock row
         $rp = ResellerProduct::lockForUpdate()->findOrFail($rp->id);
@@ -116,6 +118,112 @@ class StockService
             'type' => 'out_sale',
             'quantity' => -$qty,
             'actor_type' => 'system',
+            'notes' => $notes,
+        ]);
+    }
+
+    /**
+     * Retur titip jual: Bakul mengajukan pengembalian barang yang tidak laku.
+     */
+    public function requestReturn(User $bakul, ResellerProduct $rp, int $qty, ?string $reason = null): StockReturn
+    {
+        $rp->loadMissing(['partnership.umkmProfile', 'product']);
+
+        if (! $rp->partnership || (int) $rp->partnership->bakul_user_id !== (int) $bakul->id) {
+            throw new \DomainException('Produk ini bukan milik etalase kamu.');
+        }
+
+        if (! $rp->partnership->isActive()) {
+            throw new \DomainException('Kemitraan tidak aktif. Retur tidak bisa diajukan.');
+        }
+
+        if ($qty < 1) {
+            throw new \DomainException('Jumlah retur minimal 1.');
+        }
+
+        if ((int) $rp->stock_available < $qty) {
+            throw new \DomainException('Stok etalase tidak mencukupi untuk diretur. Tersedia: ' . $rp->stock_available . '.');
+        }
+
+        return StockReturn::create([
+            'partnership_id'      => $rp->partnership_id,
+            'product_id'          => $rp->product_id,
+            'reseller_product_id' => $rp->id,
+            'quantity'            => $qty,
+            'reason'              => $reason !== null && trim($reason) !== '' ? trim($reason) : null,
+            'status'              => 'pending',
+            'requested_by'        => $bakul->id,
+        ]);
+    }
+
+    /**
+     * Mitra menyetujui retur: stok Bakul berkurang satu kali, stok Mitra kembali.
+     */
+    public function approveReturn(StockReturn $return, User $mitra): void
+    {
+        $return->loadMissing(['partnership.umkmProfile', 'resellerProduct', 'product']);
+
+        if ((int) $return->partnership?->umkmProfile?->user_id !== (int) $mitra->id) {
+            throw new \DomainException('Retur ini bukan untuk Mitra kamu.');
+        }
+
+        if (! $return->isPending()) {
+            throw new \DomainException('Retur ini sudah diproses.');
+        }
+
+        DB::transaction(function () use ($return, $mitra): void {
+            $fresh = StockReturn::lockForUpdate()->findOrFail($return->id);
+
+            if (! $fresh->isPending()) {
+                throw new \DomainException('Retur ini sudah diproses.');
+            }
+
+            $rp = ResellerProduct::lockForUpdate()->findOrFail($fresh->reseller_product_id);
+
+            if ((int) $rp->stock_available < (int) $fresh->quantity) {
+                throw new \DomainException('Stok etalase Bakul tidak mencukupi untuk retur ini.');
+            }
+
+            $rp->decrement('stock_available', $fresh->quantity);
+            $rp->decrement('stock_total', $fresh->quantity);
+
+            Product::where('id', $fresh->product_id)->lockForUpdate()->increment('stock_mitra', $fresh->quantity);
+
+            StockMovement::create([
+                'product_id'     => $fresh->product_id,
+                'partnership_id' => $fresh->partnership_id,
+                'type'           => 'in_return',
+                'quantity'       => $fresh->quantity,
+                'actor_type'     => 'mitra',
+                'actor_id'       => $mitra->id,
+                'notes'          => 'Retur #' . $fresh->id . ($fresh->reason ? ': ' . $fresh->reason : ''),
+            ]);
+
+            $fresh->update([
+                'status'     => 'approved',
+                'decided_by' => $mitra->id,
+                'decided_at' => now(),
+            ]);
+        });
+    }
+
+    public function rejectReturn(StockReturn $return, User $mitra, string $reason = ''): void
+    {
+        $return->loadMissing('partnership.umkmProfile');
+
+        if ((int) $return->partnership?->umkmProfile?->user_id !== (int) $mitra->id) {
+            throw new \DomainException('Retur ini bukan untuk Mitra kamu.');
+        }
+
+        if (! $return->isPending()) {
+            throw new \DomainException('Retur ini sudah diproses.');
+        }
+
+        $return->update([
+            'status'           => 'rejected',
+            'decided_by'       => $mitra->id,
+            'decided_at'       => now(),
+            'rejection_reason' => $reason !== '' ? $reason : 'Retur tidak disetujui Mitra.',
         ]);
     }
 

@@ -19,6 +19,21 @@
             </div>
         </div>
 
+        @if ($priceChanges->isNotEmpty())
+            <div class="flash flash--warning mb-2">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Harga berubah sejak produk ditambahkan ke keranjang</strong>
+                    <ul class="tiny mb-0">
+                        @foreach ($priceChanges as $item)
+                            <li>{{ $item->product?->name }}: {{ rupiah($item->price_at_add) }} → {{ rupiah($item->currentPrice()) }}</li>
+                        @endforeach
+                    </ul>
+                    <p class="tiny mb-0">Periksa harga baru, lalu centang persetujuan harga baru di ringkasan tagihan.</p>
+                </div>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('checkout.store') }}" data-async
               data-subtotal="{{ (int) $subtotal }}" data-fee="{{ (int) $platformFee }}"
               data-fee-min="{{ (int) config('zyura.platform_fee.min', 500) }}"
@@ -111,9 +126,17 @@
                                     <img class="thumb" src="{{ $item->product?->imageUrl() }}" alt="{{ $item->product?->name }}" loading="lazy">
                                     <div class="grow">
                                         <div class="small strong">{{ $item->product?->name }}</div>
-                                        <div class="tiny muted">{{ $item->quantity }} × {{ rupiah($item->price_at_add) }} · {{ $item->priceOption?->label ?? 'Harga' }}</div>
+                                        <div class="tiny muted">
+                                            {{ $item->quantity }} ×
+                                            @if ($item->hasPriceChanged())
+                                                <s>{{ rupiah($item->price_at_add) }}</s> <strong>{{ rupiah($item->currentPrice()) }}</strong>
+                                            @else
+                                                {{ rupiah($item->price_at_add) }}
+                                            @endif
+                                            · {{ $item->resellerProduct?->priceOption?->label ?? $item->priceOption?->label ?? 'Harga' }}
+                                        </div>
                                     </div>
-                                    <strong class="small">{{ rupiah($item->subtotal()) }}</strong>
+                                    <strong class="small">{{ rupiah($item->currentSubtotal()) }}</strong>
                                 </div>
                             @endforeach
                         </div>
@@ -139,6 +162,13 @@
                             <span data-grand>{{ rupiah($subtotal + $platformFee + $couriers[array_key_first($couriers)]['cost']) }}</span>
                         </div>
                         <div class="tiny muted" data-split-notice hidden>Produk cash di tempat + Fee admin online</div>
+
+                        @if ($priceChanges->isNotEmpty())
+                            <label class="check mt-2">
+                                <input type="checkbox" name="setuju_harga_baru" value="1" required>
+                                <span class="tiny">Saya setuju dengan <strong>harga baru</strong> yang tertera di atas.</span>
+                            </label>
+                        @endif
 
                         <label class="check mt-2">
                             <input type="checkbox" name="setuju" value="1" required>

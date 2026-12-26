@@ -17,6 +17,7 @@ class PaymentConfirmationService
         private readonly QrisService $qris,
         private readonly VirtualAccountService $va,
         private readonly SettingService $settings,
+        private readonly ProofStorageService $proofs,
     ) {}
 
     /**
@@ -68,11 +69,12 @@ class PaymentConfirmationService
         $productProofPath = null;
         $feeProofPath = null;
         
+        // Bukti bayar disimpan di disk privat; hanya pihak berhak yang dapat membukanya.
         if ($isPickup) {
-            $feeProofPath = ($feeProof ?? $legacyProof)->store("bukti-bayar/{$order->order_number}/fee", 'public');
+            $feeProofPath = $this->proofs->store($feeProof ?? $legacyProof, "bukti-bayar/{$order->order_number}/fee");
         } else {
-            $productProofPath = ($productProof ?? $legacyProof)->store("bukti-bayar/{$order->order_number}/product", 'public');
-            $feeProofPath = ($feeProof ?? $legacyProof2)->store("bukti-bayar/{$order->order_number}/fee", 'public');
+            $productProofPath = $this->proofs->store($productProof ?? $legacyProof, "bukti-bayar/{$order->order_number}/product");
+            $feeProofPath = $this->proofs->store($feeProof ?? $legacyProof2, "bukti-bayar/{$order->order_number}/fee");
         }
 
         $confirmation = DB::transaction(function () use ($order, $method, $destination, $accountNumber, $wallet, $vaNumber, $payload, $data, $productProofPath, $feeProofPath, $isPickup): PaymentConfirmation {
@@ -145,6 +147,12 @@ class PaymentConfirmationService
     {
         if (! $confirmation->isPending()) {
             throw new \DomainException('Konfirmasi ini sudah diproses sebelumnya.');
+        }
+
+        $order = $confirmation->order;
+
+        if (! $order || ! in_array($order->status, [Order::WAITING_CONFIRMATION, Order::PROCESSING], true)) {
+            throw new \DomainException('Pesanan sudah dibatalkan atau tidak menunggu konfirmasi. Bukti tidak bisa diverifikasi.');
         }
 
         DB::transaction(function () use ($confirmation, $actor): void {

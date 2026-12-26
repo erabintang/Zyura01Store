@@ -11,7 +11,6 @@ use App\Models\PlatformFeeTransaction;
 use App\Models\ResellerProduct;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class OrderService
 {
@@ -39,22 +38,34 @@ class OrderService
             throw new \DomainException('Keranjang masih kosong.');
         }
 
-        $bakulIds = $items->map(fn ($i) => $i->resellerProduct?->partnership?->bakul_user_id)->unique()->filter();
+        if ($items->contains(fn ($i) => $i->resellerProduct?->partnership === null)) {
+            throw new \DomainException('Produk di keranjang tidak memiliki penjual aktif.');
+        }
+
+        $bakulIds = $items->map(fn ($i) => $i->resellerProduct->partnership->bakul_user_id)->unique()->filter();
 
         if ($bakulIds->count() > 1) {
             throw new \DomainException('Satu pesanan hanya bisa berisi produk dari satu toko Bakul. Proses per toko.');
         }
 
-        $bakulUserId = $bakulIds->first();
+        $umkmIds = $items->map(fn ($i) => $i->resellerProduct->partnership->umkm_profile_id)->unique()->filter();
 
-        if (! $bakulUserId) {
+        if ($umkmIds->count() > 1) {
+            throw new \DomainException('Satu pesanan hanya bisa berisi produk dari satu Mitra UMKM. Proses per Mitra.');
+        }
+
+        $bakulUserId   = $bakulIds->first();
+        $umkmProfileId = $umkmIds->first();
+
+        if (! $bakulUserId || ! $umkmProfileId) {
             throw new \DomainException('Produk di keranjang tidak memiliki penjual aktif.');
         }
 
-        $umkmProfileId = $items->first()->resellerProduct?->partnership?->umkm_profile_id;
+        $acceptPriceChanges = (bool) ($options['accept_price_changes'] ?? false);
 
-        $order = DB::transaction(function () use ($buyer, $cart, $items, $address, $options, $bakulUserId, $umkmProfileId): Order {
+        $order = DB::transaction(function () use ($buyer, $cart, $items, $address, $options, $bakulUserId, $umkmProfileId, $acceptPriceChanges): Order {
             $subtotal = 0.0;
+            $lines    = [];
 
             foreach ($items as $item) {
                 $rp = ResellerProduct::lockForUpdate()->findOrFail($item->reseller_product_id);
@@ -63,7 +74,27 @@ class OrderService
                     throw new \DomainException("Stok '{$item->product->name}' tinggal {$rp->stock_available}.");
                 }
 
-                $subtotal += (float) $item->price_at_add * $item->quantity;
+                $currentPrice = round($rp->sellPrice(), 2);
+                $storedPrice  = round((float) $item->price_at_add, 2);
+
+                if ($currentPrice !== $storedPrice && ! $acceptPriceChanges) {
+                    throw new \DomainException(
+                        "Harga '{$item->product->name}' berubah dari " . rupiah($storedPrice) .
+                        ' menjadi ' . rupiah($currentPrice) . '. Setujui harga baru dulu sebelum membuat pesanan.'
+                    );
+                }
+
+                $lineTotal = $currentPrice * $item->quantity;
+                $subtotal += $lineTotal;
+
+                $lines[] = [
+                    'item'            => $item,
+                    'rp'              => $rp,
+                    'price'           => $currentPrice,
+                    'price_option_id' => $rp->price_option_id ?? $item->price_option_id,
+                    'base_price'      => $rp->basePriceSnapshot(),
+                    'subtotal'        => $lineTotal,
+                ];
             }
 
             $shippingCost = (float) ($options['shipping_cost'] ?? 0);
@@ -94,21 +125,23 @@ class OrderService
                 'notes'             => $options['notes'] ?? null,
             ]);
 
-            foreach ($items as $item) {
+            foreach ($lines as $line) {
+                $item = $line['item'];
+
                 OrderItem::create([
                     'order_id'            => $order->id,
                     'product_id'          => $item->product_id,
                     'reseller_product_id' => $item->reseller_product_id,
-                    'price_option_id'     => $item->price_option_id,
+                    'price_option_id'     => $line['price_option_id'],
                     'product_name'        => $item->product->name,
                     'product_image'       => $item->product->imageUrl(),
-                    'base_price_snapshot' => $item->product->base_price,
-                    'sell_price_snapshot' => $item->price_at_add,
+                    'base_price_snapshot' => $line['base_price'],
+                    'sell_price_snapshot' => $line['price'],
                     'quantity'            => $item->quantity,
-                    'subtotal'            => (float) $item->price_at_add * $item->quantity,
+                    'subtotal'            => $line['subtotal'],
                 ]);
 
-                $this->stock->deductBakulStock($item->resellerProduct, $item->quantity, $order->id);
+                $this->stock->deductBakulStock($line['rp'], $item->quantity, $order->id);
             }
 
             Payment::create([
@@ -147,37 +180,55 @@ class OrderService
     {
         $old = $order->status;
 
-        if ($tracking !== null && $tracking !== '') {
-            $order->update(['tracking_number' => $tracking]);
-        }
-
-        if ($newStatus === Order::SHIPPED && $order->tracking_number) {
-            $order->update(['shipped_at' => now()]);
-        }
-
-        $ok = DB::transaction(fn (): bool => $order->transitionTo(
-            $newStatus,
-            $note,
-            $actor?->role ?? 'system',
-            $actor?->id
-        ));
-
-        if (! $ok) {
+        if (! $order->canTransitionTo($newStatus)) {
             throw new \DomainException('Perubahan status tidak diizinkan dari status saat ini.');
         }
+
+        // Pesanan belum dibayar tidak boleh masuk processing/shipped/completed.
+        if (in_array($newStatus, [Order::PROCESSING, Order::SHIPPED, Order::COMPLETED], true)
+            && ! $order->paymentConfirmations()->where('status', 'verified')->exists()) {
+            throw new \DomainException('Pesanan belum dibayar. Status hanya bisa maju setelah pembayaran diverifikasi.');
+        }
+
+        DB::transaction(function () use ($order, $newStatus, $note, $actor, $tracking): void {
+            $fresh = Order::lockForUpdate()->findOrFail($order->id);
+
+            if (! $fresh->canTransitionTo($newStatus)) {
+                throw new \DomainException('Perubahan status tidak diizinkan dari status saat ini.');
+            }
+
+            if ($tracking !== null && $tracking !== '') {
+                $fresh->update(['tracking_number' => $tracking]);
+            }
+
+            if ($newStatus === Order::SHIPPED && $fresh->tracking_number) {
+                $fresh->update(['shipped_at' => now()]);
+            }
+
+            // Pembatalan mengembalikan stok tepat satu kali di dalam transaksi yang sama.
+            if ($newStatus === Order::CANCELLED) {
+                foreach ($fresh->items()->with('resellerProduct')->get() as $item) {
+                    if ($item->resellerProduct) {
+                        $this->stock->restoreBakulStock($item->resellerProduct, $item->quantity, $fresh->id);
+                    }
+                }
+            }
+
+            if (! $fresh->transitionTo($newStatus, $note, $actor?->role ?? 'system', $actor?->id)) {
+                throw new \DomainException('Perubahan status tidak diizinkan dari status saat ini.');
+            }
+
+            // Model titip jual: tagihan setoran hanya lahir dari barang yang laku.
+            // Bila setoran gagal dibuat, transisi status ikut dibatalkan (tidak ditelan).
+            if ($newStatus === Order::COMPLETED) {
+                $this->settlements->createFromOrder($fresh);
+            }
+        });
 
         $order = $order->fresh();
 
         if ($old !== $newStatus) {
             $this->notifications->orderStatusChanged($order, $old);
-        }
-
-        if ($newStatus === Order::COMPLETED) {
-            try {
-                $this->settlements->createFromOrder($order);
-            } catch (\Throwable $e) {
-                Log::warning('Setoran gagal dibuat: ' . $e->getMessage());
-            }
         }
 
         return true;
@@ -192,23 +243,14 @@ class OrderService
             throw new \DomainException('Pesanan tidak bisa dibatalkan pada status ini.');
         }
 
-        $ok = DB::transaction(function () use ($order, $reason): bool {
-            foreach ($order->items as $item) {
-                if ($item->resellerProduct) {
-                    $this->stock->restoreBakulStock($item->resellerProduct, $item->quantity, $order->id);
-                }
-            }
+        $order->update(['cancel_reason' => $reason]);
 
-            $order->update(['cancel_reason' => $reason]);
-
-            return $order->transitionTo(Order::CANCELLED, 'Dibatalkan pembeli: ' . $reason, 'pembeli', $order->user_id);
-        });
-
-        if ($ok) {
-            $this->notifications->orderStatusChanged($order->fresh(), Order::PENDING_PAYMENT);
-        }
-
-        return $ok;
+        return $this->advance(
+            $order,
+            Order::CANCELLED,
+            'Dibatalkan pembeli' . ($reason !== '' ? ': ' . $reason : '.'),
+            $order->buyer
+        );
     }
 
     public function calculatePlatformFee(float $transactionBase): float

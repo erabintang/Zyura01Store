@@ -32,6 +32,11 @@ Route::get('/storage/{path}', [StorageController::class, 'show'])
     ->where('path', '.*')
     ->name('storage.serve');
 
+// Bukti bayar/restock/setoran: hanya untuk pihak berhak (lihat ProofController).
+Route::get('/bukti/{path}', [\App\Http\Controllers\ProofController::class, 'show'])
+    ->where('path', '.*')
+    ->name('proof.show');
+
 // ---------------------------------------------------------------
 // Publik
 // ---------------------------------------------------------------
@@ -194,6 +199,10 @@ Route::middleware(['auth', 'mitra', 'verified_account'])->prefix('mitra')->name(
     Route::post('/restock/{restockRequest}/verifikasi/{payment}', [Mitra\RestockController::class, 'verifyPayment'])->name('restock.payments.verify');
     Route::post('/restock/{restockRequest}/tolak-bayar/{payment}', [Mitra\RestockController::class, 'rejectPayment'])->name('restock.payments.reject');
 
+    Route::get('/retur', [Mitra\ReturController::class, 'index'])->name('returns.index');
+    Route::post('/retur/{stockReturn}/setujui', [Mitra\ReturController::class, 'approve'])->name('returns.approve');
+    Route::post('/retur/{stockReturn}/tolak', [Mitra\ReturController::class, 'reject'])->name('returns.reject');
+
     Route::get('/distribusi', [Mitra\DistribusiController::class, 'index'])->name('distributions.index');
     Route::get('/distribusi/baru', [Mitra\DistribusiController::class, 'create'])->name('distributions.create');
     Route::post('/distribusi', [Mitra\DistribusiController::class, 'store'])->middleware('profile.complete')->name('distributions.store');
@@ -230,12 +239,12 @@ Route::middleware(['auth', 'bakul', 'verified_account'])->prefix('bakul')->name(
     Route::get('/restock', [Bakul\RestockController::class, 'index'])->name('restock.index');
     Route::get('/restock/baru', [Bakul\RestockController::class, 'create'])->middleware('profile.complete')->name('restock.create');
     Route::post('/restock', [Bakul\RestockController::class, 'store'])->middleware('profile.complete')->name('restock.store');
-    Route::post('/restock/{restockRequest}/bayar', [Bakul\RestockController::class, 'pay'])->name('restock.pay');
     Route::post('/restock/{restockRequest}/batal', [Bakul\RestockController::class, 'cancel'])->name('restock.cancel');
 
     Route::get('/etalase', [Bakul\EtalaseController::class, 'index'])->name('etalase.index');
     Route::post('/etalase/{resellerProduct}/tampil', [Bakul\EtalaseController::class, 'toggle'])->middleware('profile.complete')->name('etalase.toggle');
     Route::put('/etalase/{resellerProduct}/harga', [Bakul\EtalaseController::class, 'updatePrice'])->middleware('profile.complete')->name('etalase.price');
+    Route::get('/etalase/{resellerProduct}/status-wa', [Bakul\EtalaseController::class, 'waStatus'])->middleware('profile.complete')->name('etalase.wa');
 
     Route::get('/pesanan', [Bakul\PesananController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order:order_number}', [Bakul\PesananController::class, 'show'])->name('orders.show');
@@ -248,6 +257,12 @@ Route::middleware(['auth', 'bakul', 'verified_account'])->prefix('bakul')->name(
     Route::get('/setoran', [Bakul\SetoranController::class, 'index'])->name('settlements.index');
     Route::get('/setoran/{settlement}', [Bakul\SetoranController::class, 'show'])->name('settlements.show');
     Route::post('/setoran/{settlement}/bayar', [Bakul\SetoranController::class, 'pay'])->name('settlements.pay');
+
+    Route::get('/penjualan-luar', [Bakul\PenjualanLuarController::class, 'index'])->name('offline-sales.index');
+    Route::post('/penjualan-luar', [Bakul\PenjualanLuarController::class, 'store'])->name('offline-sales.store');
+
+    Route::get('/retur', [Bakul\ReturController::class, 'index'])->name('returns.index');
+    Route::post('/retur', [Bakul\ReturController::class, 'store'])->name('returns.store');
 
     Route::get('/toko', [Bakul\TokoProfilController::class, 'edit'])->name('shop.edit');
     Route::put('/toko', [Bakul\TokoProfilController::class, 'update'])->name('shop.update');

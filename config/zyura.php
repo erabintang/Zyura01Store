@@ -21,6 +21,13 @@ return [
     ],
 
     /*
+    | Alamat publik untuk tautan di email. Aplikasi tetap memakai origin
+    | request untuk halaman web, jadi lokal (127.0.0.1:8001) dan domain
+    | publik bisa berjalan berdampingan dengan kode yang sama.
+    */
+    'public_url' => env('PUBLIC_URL', 'https://zyura01store.web.id'),
+
+    /*
     | Empat peran platform.
     */
     'roles' => [

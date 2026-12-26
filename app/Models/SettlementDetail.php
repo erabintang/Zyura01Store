@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SettlementDetail extends Model
 {
     protected $fillable = [
-        'settlement_id', 'order_id', 'order_item_id',
+        'settlement_id', 'order_id', 'order_item_id', 'offline_sale_id',
         'sell_price', 'base_price', 'commission',
         'platform_fee', 'amount_to_mitra', 'quantity',
     ];
@@ -27,4 +27,5 @@ class SettlementDetail extends Model
     public function settlement(): BelongsTo  { return $this->belongsTo(Settlement::class); }
     public function order(): BelongsTo       { return $this->belongsTo(Order::class); }
     public function orderItem(): BelongsTo   { return $this->belongsTo(OrderItem::class); }
+    public function offlineSale(): BelongsTo { return $this->belongsTo(OfflineSale::class); }
 }

@@ -13,17 +13,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Alur restock: Bakul meminta barang → Mitra menyetujui dan menerbitkan
- * tagihan → Bakul membayar nilai dasar barang → Mitra memverifikasi
- * pembayaran → stok baru dikirim ke etalase Bakul.
- *
- * Stok tidak pernah berpindah sebelum pembayaran restock terverifikasi.
+ * Alur restock model titip jual (konsinyasi):
+ * Bakul meminta barang → Mitra menyetujui → stok langsung dikirim ke etalase
+ * Bakul tanpa pembayaran di muka → Bakul menyetor harga dasar hanya untuk
+ * barang yang terjual lewat menu Setoran.
  */
 class RestockService
 {
     public function __construct(
         private readonly StockService $stock,
         private readonly NotificationService $notifications,
+        private readonly ProofStorageService $proofs,
     ) {}
 
     public function request(
@@ -104,18 +104,40 @@ class RestockService
             throw new \DomainException('Produk belum punya opsi harga aktif. Buat opsi harga dulu.');
         }
 
-        $request->update([
-            'status'          => 'approved',
-            'price_option_id' => $option->id,
-            'decided_by'      => $mitra->id,
-            'decided_at'      => now(),
-        ]);
+        // Titip jual: persetujuan Mitra langsung mengirim stok ke etalase Bakul.
+        DB::transaction(function () use ($request, $mitra, $partnership, $option): void {
+            $fresh = RestockRequest::lockForUpdate()->findOrFail($request->id);
+
+            if (! $fresh->isPending()) {
+                throw new \DomainException('Permintaan ini sudah diproses.');
+            }
+
+            $distribution = $this->stock->distribute(
+                $partnership,
+                $fresh->product,
+                $option,
+                $fresh->quantity,
+                'Restock #' . $fresh->id . ' — titip jual (tanpa pembayaran di muka)'
+            );
+
+            $fresh->update([
+                'status'          => 'approved',
+                'price_option_id' => $option->id,
+                'decided_by'      => $mitra->id,
+                'decided_at'      => now(),
+                'distribution_id' => $distribution->id,
+            ]);
+        });
 
         $this->notifications->restockApproved($request->fresh());
     }
 
     /**
      * Bakul membayar tagihan restock ke Mitra.
+     */
+    /**
+     * Model titip jual tidak memakai pembayaran restock di muka.
+     * Penjualan barang yang sudah dikirim dibayar lewat setoran.
      */
     public function pay(
         RestockRequest $request,
@@ -128,39 +150,7 @@ class RestockService
             throw new \DomainException('Permintaan ini bukan milikmu.');
         }
 
-        if (! $request->isApproved()) {
-            throw new \DomainException('Tagihan restock belum diterbitkan Mitra.');
-        }
-
-        if ($request->distribution_id) {
-            throw new \DomainException('Stok untuk permintaan ini sudah dikirim.');
-        }
-
-        if (! $proof) {
-            throw new \DomainException('Bukti pembayaran restock wajib diunggah.');
-        }
-
-        $pending = $request->payments()->where('status', 'pending')->exists();
-
-        if ($pending) {
-            throw new \DomainException('Pembayaran restock ini sedang menunggu verifikasi Mitra.');
-        }
-
-        $proofPath = $proof->store("restock-bayar/{$request->id}", 'public');
-
-        $payment = RestockPayment::create([
-            'restock_request_id' => $request->id,
-            'paid_by'            => $bakul->id,
-            'amount'             => $request->estimatedCost(),
-            'payment_method'     => $method,
-            'proof_file'         => $proofPath,
-            'notes'              => $notes,
-            'status'             => 'pending',
-        ]);
-
-        $this->notifications->restockPaymentSubmitted($payment->fresh());
-
-        return $payment;
+        throw new \DomainException('Model titip jual: restock tidak dibayar di muka. Stok dikirim setelah Mitra menyetujui; harga dasar barang yang terjual disetor lewat menu Setoran.');
     }
 
     /**
@@ -186,21 +176,24 @@ class RestockService
                 'verified_by' => $mitra->id,
             ]);
 
-            $option = $request->priceOption ?? $request->product->activePriceOptions()->first();
+            // Hanya untuk data lama sebelum model titip jual: kirim stok bila belum dikirim.
+            if ($request && $request->distribution_id === null) {
+                $option = $request->priceOption ?? $request->product->activePriceOptions()->first();
 
-            if (! $option) {
-                throw new \DomainException('Produk belum punya opsi harga aktif.');
+                if (! $option) {
+                    throw new \DomainException('Produk belum punya opsi harga aktif.');
+                }
+
+                $distribution = $this->stock->distribute(
+                    $partnership,
+                    $request->product,
+                    $option,
+                    $request->quantity,
+                    'Restock #' . $request->id . ' — pembayaran terverifikasi'
+                );
+
+                $request->update(['distribution_id' => $distribution->id]);
             }
-
-            $distribution = $this->stock->distribute(
-                $partnership,
-                $request->product,
-                $option,
-                $request->quantity,
-                'Restock #' . $request->id . ' — pembayaran terverifikasi'
-            );
-
-            $request->update(['distribution_id' => $distribution->id]);
         });
 
         $this->notifications->restockPaymentVerified($payment->fresh());

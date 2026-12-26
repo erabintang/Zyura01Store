@@ -39,6 +39,25 @@ class Settlement extends Model
         return max(0, (float) $this->amount_due - (float) $this->amount_paid);
     }
 
+    /**
+     * Total sisa utang setoran (amount_due - amount_paid) untuk filter tertentu.
+     * Dipakai halaman Mitra, Bakul, Admin, dan dasbor agar tidak menghitung dobel.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public static function outstandingTotal(array $filters = []): float
+    {
+        $query = static::query()->whereIn('status', ['open', 'partial', 'overdue']);
+
+        foreach ($filters as $column => $value) {
+            $query->where($column, $value);
+        }
+
+        $row = $query->selectRaw('COALESCE(SUM(amount_due - amount_paid), 0) as total')->first();
+
+        return (float) ($row->total ?? 0);
+    }
+
     public function isOverdue(): bool
     {
         return $this->due_date && $this->due_date->isPast() && $this->status !== 'paid';

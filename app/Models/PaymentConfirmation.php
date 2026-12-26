@@ -37,22 +37,22 @@ class PaymentConfirmation extends Model
 
     public function productProofUrl(): ?string
     {
-        return $this->product_proof_file ? Storage::disk('public')->url($this->product_proof_file) : $this->proofUrl();
+        return $this->product_proof_file ? app(\App\Services\ProofStorageService::class)->url($this->product_proof_file) : $this->proofUrl();
     }
 
     public function feeProofUrl(): ?string
     {
-        return $this->fee_proof_file ? Storage::disk('public')->url($this->fee_proof_file) : $this->proofUrl2();
+        return $this->fee_proof_file ? app(\App\Services\ProofStorageService::class)->url($this->fee_proof_file) : $this->proofUrl2();
     }
 
     public function proofUrl(): ?string
     {
-        return $this->proof_file ? Storage::disk('public')->url($this->proof_file) : null;
+        return $this->proof_file ? app(\App\Services\ProofStorageService::class)->url($this->proof_file) : null;
     }
 
     public function proofUrl2(): ?string
     {
-        return $this->proof_file_2 ? Storage::disk('public')->url($this->proof_file_2) : null;
+        return $this->proof_file_2 ? app(\App\Services\ProofStorageService::class)->url($this->proof_file_2) : null;
     }
 
     public function isPdf(): bool

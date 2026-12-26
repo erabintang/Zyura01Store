@@ -96,6 +96,54 @@ if (! function_exists('user_role_dashboard')) {
     }
 }
 
+if (! function_exists('relative_url')) {
+    /**
+     * Simpan tautan notifikasi sebagai path relatif agar tetap benar saat
+     * dibuka dari alamat lokal maupun domain publik.
+     */
+    function relative_url(?string $url): ?string
+    {
+        if (! $url) {
+            return $url;
+        }
+
+        $parts = parse_url($url);
+
+        if (! $parts || empty($parts['host'])) {
+            return $url;
+        }
+
+        return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+    }
+}
+
+if (! function_exists('public_email_url')) {
+    /**
+     * Tautan di email selalu diarahkan ke alamat publik (domain), bukan
+     * host lokal yang sedang dipakai saat email dipicu.
+     */
+    function public_email_url(?string $url): ?string
+    {
+        if (! $url) {
+            return $url;
+        }
+
+        $base = rtrim((string) config('zyura.public_url', ''), '/');
+
+        if ($base === '') {
+            return $url;
+        }
+
+        $parts = parse_url($url);
+
+        if (! $parts) {
+            return $url;
+        }
+
+        return $base . ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+    }
+}
+
 if (! function_exists('mask_email')) {
     /**
      * Sembunyikan sebagian email: era***@gmail.com

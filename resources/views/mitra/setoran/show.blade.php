@@ -29,7 +29,15 @@
                             <tbody>
                                 @foreach ($settlement->details as $detail)
                                     <tr>
-                                        <td class="tiny">{{ $detail->order?->order_number ?? '-' }}</td>
+                                        <td class="tiny">
+                                            @if ($detail->order)
+                                                {{ $detail->order->order_number }}
+                                            @elseif ($detail->offlineSale)
+                                                Luar website: {{ $detail->offlineSale->product?->name ?? '-' }} ({{ $detail->offlineSale->channelLabel() }})
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td class="num">{{ rupiah($detail->sell_price) }}</td>
                                         <td class="num">{{ rupiah($detail->base_price) }}</td>
                                         <td class="num">{{ rupiah($detail->commission) }}</td>
@@ -55,8 +63,8 @@
                             </div>
                             <div class="right">
                                 <x-badge :label="ucfirst($payment->status)" :tone="$payment->status === 'verified' ? 'success' : ($payment->status === 'rejected' ? 'danger' : 'warning')" />
-                                @if ($payment->proof_file)
-                                    <a href="{{ asset('storage/' . $payment->proof_file) }}" target="_blank" class="tiny" style="display:block;">Lihat bukti</a>
+                                @if ($payment->proofUrl())
+                                    <a href="{{ $payment->proofUrl() }}" target="_blank" rel="noopener" class="tiny" style="display:block;">Lihat bukti</a>
                                 @endif
                                 @if ($payment->status === 'pending')
                                     <form method="POST" action="{{ route('mitra.settlements.verify', [$settlement->id, $payment->id]) }}" data-async class="mt-1">

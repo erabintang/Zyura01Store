@@ -66,7 +66,9 @@
 
                 <div class="flash flash--info mb-2" id="cost-note">
                     <i class="fa-solid fa-calculator"></i>
-                    <div>Nilai dasar yang harus disetor: <strong id="cost-value">Rp 0</strong></div>
+                    <div>
+                        Model titip jual: tidak ada pembayaran di muka. Nilai dasar yang disetor hanya untuk barang yang terjual: <strong id="cost-value">Rp 0</strong>
+                    </div>
                 </div>
 
                 <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim permintaan</button>

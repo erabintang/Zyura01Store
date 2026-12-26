@@ -7,8 +7,8 @@
     <div class="flash flash--info mb-2">
         <i class="fa-solid fa-circle-info"></i>
         <div>
-            Bakul-mu meminta barang tambahan. Menyetujui permintaan berarti barang langsung dikirim:
-            stok Mitra berkurang, stok Bakul bertambah.
+            Model titip jual: menyetujui permintaan berarti barang langsung dikirim ke etalase Bakul.
+            Stok Mitra berkurang, stok Bakul bertambah, dan Bakul menyetor harga dasar hanya untuk barang yang terjual.
         </div>
     </div>
 
@@ -18,7 +18,7 @@
                 :action="route('mitra.restock.index')"
                 search-placeholder="Nama produk…"
                 :fields="[
-                    ['name' => 'status', 'label' => 'Status', 'options' => ['pending' => 'Menunggu', 'approved' => 'Disetujui — Menunggu Pembayaran', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan']],
+                    ['name' => 'status', 'label' => 'Status', 'options' => ['pending' => 'Menunggu', 'approved' => 'Disetujui — Stok Dikirim', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan']],
                     ['name' => 'bakul', 'label' => 'Bakul', 'options' => $partnerships->mapWithKeys(fn ($p) => [$p->bakul_user_id => ($p->bakulUser?->bakulProfile?->store_name ?? $p->bakulUser?->name)])->all()],
                 ]"
             />
@@ -39,7 +39,7 @@
                         <th class="num">Jumlah</th>
                         <th class="num">Nilai dasar</th>
                         <th>Status</th>
-                        <th>Pembayaran</th>
+                        <th>Stok</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -66,22 +66,15 @@
                                 @endif
                             </td>
                             <td>
-                                <x-badge :label="$row->paymentStatusLabel()" :tone="$row->paymentStatusColor()" />
-                                @if ($row->latestPayment?->proofUrl())
-                                    <a href="{{ $row->latestPayment->proofUrl() }}" target="_blank" rel="noopener" class="tiny" style="display:block;text-decoration:underline;">Lihat bukti bayar</a>
-                                @endif
-                                @if ($row->latestPayment?->isPending())
-                                    <div class="row" style="gap:4px;margin-top:4px;">
-                                        <form method="POST" action="{{ route('mitra.restock.payments.verify', [$row->id, $row->latestPayment->id]) }}" data-async>
-                                            @csrf
-                                            <button class="btn btn--xs" type="submit">Verifikasi</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('mitra.restock.payments.reject', [$row->id, $row->latestPayment->id]) }}" class="row" style="gap:4px;" data-async>
-                                            @csrf
-                                            <input type="text" name="reason" maxlength="300" placeholder="Alasan tolak" style="width:110px;padding:4px 6px;font-size:11px;">
-                                            <button class="btn btn--xs btn--outline" type="submit">Tolak</button>
-                                        </form>
-                                    </div>
+                                @if ($row->distribution_id)
+                                    <span class="badge badge--success">Stok dikirim</span>
+                                @elseif ($row->latestPayment)
+                                    <x-badge :label="$row->paymentStatusLabel()" :tone="$row->paymentStatusColor()" />
+                                    @if ($row->latestPayment->proofUrl())
+                                        <a href="{{ $row->latestPayment->proofUrl() }}" target="_blank" rel="noopener" class="tiny" style="display:block;text-decoration:underline;">Lihat bukti</a>
+                                    @endif
+                                @else
+                                    <span class="tiny muted">—</span>
                                 @endif
                             </td>
                             <td>

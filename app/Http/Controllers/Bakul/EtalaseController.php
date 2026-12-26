@@ -60,6 +60,40 @@ class EtalaseController extends Controller
         return back()->with('success', 'Opsi harga diperbarui menjadi ' . rupiah($option->sell_price) . '.');
     }
 
+    /**
+     * Bahan "buat status WA": foto, harga, dan teks siap dibagikan atau disalin
+     * tanpa WhatsApp Business API.
+     */
+    public function waStatus(Request $request, ResellerProduct $resellerProduct)
+    {
+        $this->authorizeItem($request, $resellerProduct);
+
+        $resellerProduct->load(['product.images', 'product.category', 'priceOption', 'partnership.umkmProfile']);
+
+        $product = $resellerProduct->product;
+        $store   = $request->user()->bakulProfile?->store_name ?? $request->user()->name;
+        $price   = $resellerProduct->sellPrice();
+        $url     = route('catalog.show', $product?->slug);
+
+        $caption = implode("\n", array_filter([
+            ($product?->name ?? 'Produk UMKM') . ' tersedia di ' . $store . '!',
+            'Harga: ' . rupiah($price),
+            'Stok: ' . $resellerProduct->stock_available . ' pcs',
+            $product?->short_description ?: null,
+            'Pesan sekarang: ' . $url,
+            '#UMKMBrebes #ZYURA01Store',
+        ]));
+
+        return view('bakul.etalase.wa', [
+            'item'      => $resellerProduct,
+            'product'   => $product,
+            'store'     => $store,
+            'imageUrl'  => $product?->imageUrl() ?? asset('assets/img/product-default.svg'),
+            'caption'   => $caption,
+            'shareUrl'  => 'https://wa.me/?text=' . rawurlencode($caption),
+        ]);
+    }
+
     private function authorizeItem(Request $request, ResellerProduct $resellerProduct): void
     {
         abort_unless($resellerProduct->partnership?->bakul_user_id === $request->user()->id, 403);

@@ -43,7 +43,7 @@ class RestockPayment extends Model
 
     public function proofUrl(): ?string
     {
-        return $this->proof_file ? Storage::disk('public')->url($this->proof_file) : null;
+        return $this->proof_file ? app(\App\Services\ProofStorageService::class)->url($this->proof_file) : null;
     }
 
     public function statusLabel(): string

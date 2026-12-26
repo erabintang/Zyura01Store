@@ -54,12 +54,13 @@
 
 <style>
 .zyura-ai { position: fixed; right: 18px; bottom: 78px; z-index: 9990; font-family: inherit; }
-/* Di layar kecil tombol AI & customer service dinaikkan agar tidak menutupi dock navigasi. */
+/* Di layar kecil tombol AI & customer service dinaikkan agar tidak menutupi konten/dock. */
 @media (max-width: 880px) {
-    .zyura-ai { right: 12px; bottom: 64px; }
-    .has-dock .zyura-ai { bottom: calc(130px + env(safe-area-inset-bottom)); }
-    .zyura-ai__panel { bottom: 60px; width: min(320px, calc(100vw - 24px)); }
-    .zyura-ai__messages { height: 220px; }
+    .zyura-ai { right: 12px; bottom: calc(136px + env(safe-area-inset-bottom)); }
+    .has-dock .zyura-ai { bottom: calc(136px + env(safe-area-inset-bottom)); }
+    .zyura-ai__fab { width: 46px; height: 46px; font-size: 1.05rem; }
+    .zyura-ai__panel { position: fixed; left: 12px; right: 12px; bottom: calc(190px + env(safe-area-inset-bottom)); width: auto; max-width: none; }
+    .zyura-ai__messages { height: 38vh; min-height: 160px; }
 }
 .zyura-ai__fab { width: 52px; height: 52px; border-radius: 50%; border: none; background: #F7941D; color: #fff; font-size: 1.2rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
 .zyura-ai__panel { position: absolute; right: 0; bottom: 64px; width: 320px; max-width: 90vw; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); overflow: hidden; display: flex; flex-direction: column; }
@@ -67,7 +68,7 @@
 .zyura-ai__head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #3E2415; color: #fff; }
 .zyura-ai__close { background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
 .zyura-ai__messages { height: 260px; overflow-y: auto; padding: 10px; font-size: .85rem; }
-.zyura-ai__msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; max-width: 90%; white-space: pre-wrap; }
+.zyura-ai__msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
 .zyura-ai__msg.user { background: #F7941D; color: #fff; margin-left: auto; }
 .zyura-ai__msg.bot { background: #f3e9dc; color: #2b1a0f; }
 .zyura-ai__input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #eee; }

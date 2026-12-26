@@ -34,3 +34,6 @@ Thumbs.db
 /app.zip
 /.cloud-attachments/
 /.freebuff/
+
+# Sesi & berkas sementara phpMyAdmin (di luar public)
+/storage/phpmyadmin/

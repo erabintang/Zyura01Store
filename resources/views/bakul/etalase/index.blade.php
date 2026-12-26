@@ -56,10 +56,15 @@
                             </td>
                             <td><x-badge :label="$item->is_listed ? 'Tampil' : 'Sembunyi'" :tone="$item->is_listed ? 'success' : 'muted'" /></td>
                             <td class="right">
-                                <form method="POST" action="{{ route('bakul.etalase.toggle', $item->id) }}" data-async>
-                                    @csrf
-                                    <button class="btn btn--xs" type="submit">{{ $item->is_listed ? 'Sembunyikan' : 'Tampilkan' }}</button>
-                                </form>
+                                <div class="stack-sm">
+                                    <form method="POST" action="{{ route('bakul.etalase.toggle', $item->id) }}" data-async>
+                                        @csrf
+                                        <button class="btn btn--xs" type="submit">{{ $item->is_listed ? 'Sembunyikan' : 'Tampilkan' }}</button>
+                                    </form>
+                                    <a class="btn btn--xs btn--outline" href="{{ route('bakul.etalase.wa', $item->id) }}">
+                                        <i class="fa-brands fa-whatsapp"></i> Status WA
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

@@ -38,7 +38,9 @@ class Order extends Model
     ];
 
     public const TRANSITIONS = [
-        self::PENDING_PAYMENT      => [self::WAITING_CONFIRMATION, self::PROCESSING, self::CANCELLED],
+        // Pesanan belum dibayar hanya boleh menunggu bukti atau dibatalkan.
+        // Status processing hanya boleh terjadi setelah pembayaran diverifikasi.
+        self::PENDING_PAYMENT      => [self::WAITING_CONFIRMATION, self::CANCELLED],
         self::WAITING_CONFIRMATION => [self::PROCESSING, self::PENDING_PAYMENT, self::CANCELLED],
         self::PROCESSING           => [self::SHIPPED, self::COMPLETED, self::CANCELLED],
         self::SHIPPED              => [self::COMPLETED],

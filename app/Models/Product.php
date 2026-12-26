@@ -61,6 +61,15 @@ class Product extends Model
             ->whereHas('umkmProfile', fn ($u) => $u->where('status', 'active'));
     }
 
+    /** Produk yang benar-benar tersedia di etalase aktif (stok > 0). */
+    public function scopeInEtalase(Builder $q): Builder
+    {
+        return $q->whereHas('resellerProducts', fn ($r) => $r
+            ->where('is_listed', true)
+            ->where('stock_available', '>', 0)
+            ->whereHas('partnership', fn ($p) => $p->where('status', 'active')));
+    }
+
     public function scopeSearch(Builder $q, string $term): Builder
     {
         return $q->where(function ($w) use ($term) {

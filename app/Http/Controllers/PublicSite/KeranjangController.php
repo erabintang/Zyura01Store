@@ -24,6 +24,7 @@ class KeranjangController extends Controller
             'items.product.images',
             'items.resellerProduct.partnership.bakulUser.bakulProfile',
             'items.resellerProduct.partnership.umkmProfile',
+            'items.resellerProduct.priceOption',
             'items.priceOption',
         ]);
 
@@ -51,6 +52,23 @@ class KeranjangController extends Controller
         }
 
         $cart = $this->cart($request->user());
+
+        // Satu pesanan = satu toko Bakul + satu Mitra UMKM. Tolak campuran sejak keranjang.
+        foreach ($cart->items()->with('resellerProduct.partnership')->get() as $line) {
+            $seller = $line->resellerProduct?->partnership;
+
+            if (! $seller) {
+                continue;
+            }
+
+            if ($seller->bakul_user_id !== $partnership->bakul_user_id) {
+                return $this->respond($request, false, 'Satu keranjang hanya bisa berisi produk dari satu toko Bakul. Selesaikan pesanan toko sebelumnya dulu.');
+            }
+
+            if ($seller->umkm_profile_id !== $partnership->umkm_profile_id) {
+                return $this->respond($request, false, 'Satu pesanan hanya bisa berisi produk dari satu Mitra UMKM. Selesaikan pesanan Mitra sebelumnya dulu.');
+            }
+        }
 
         DB::transaction(function () use ($cart, $resellerProduct, $quantity): void {
             $existing = $cart->items()

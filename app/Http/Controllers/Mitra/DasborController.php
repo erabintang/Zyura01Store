@@ -24,7 +24,7 @@ class DasborController extends Controller
             'menunggu'    => Partnership::where('umkm_profile_id', $umkm->id)->where('status', 'pending')->count(),
             'pesanan'     => Order::where('umkm_profile_id', $umkm->id)->count(),
             'omzet'       => (float) Order::where('umkm_profile_id', $umkm->id)->whereIn('status', [Order::PROCESSING, Order::SHIPPED, Order::COMPLETED])->sum('total'),
-            'piutang'     => (float) Settlement::where('umkm_profile_id', $umkm->id)->whereIn('status', ['open', 'partial', 'overdue'])->sum('amount_due'),
+            'piutang'     => Settlement::outstandingTotal(['umkm_profile_id' => $umkm->id]),
         ];
 
         $statusDonut = ChartData::orderStatus(

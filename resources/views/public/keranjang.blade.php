@@ -36,7 +36,14 @@
                                         <img class="thumb" src="{{ $item->product?->imageUrl() }}" alt="{{ $item->product?->name }}" loading="lazy">
                                         <div class="grow">
                                             <a class="small strong" href="{{ route('catalog.show', $item->product?->slug) }}">{{ $item->product?->name }}</a>
-                                            <div class="tiny muted">{{ rupiah($item->price_at_add) }} · opsi {{ $item->priceOption?->label ?? 'harga' }}</div>
+                                            <div class="tiny muted">
+                                                @if ($item->hasPriceChanged())
+                                                    <s>{{ rupiah($item->price_at_add) }}</s> <strong>{{ rupiah($item->currentPrice()) }}</strong> · harga berubah
+                                                @else
+                                                    {{ rupiah($item->price_at_add) }}
+                                                @endif
+                                                · opsi {{ $item->resellerProduct?->priceOption?->label ?? $item->priceOption?->label ?? 'harga' }}
+                                            </div>
                                             <div class="tiny muted">Stok toko: {{ $item->resellerProduct?->stock_available }}</div>
                                         </div>
 
@@ -53,7 +60,7 @@
                                         </form>
 
                                         <div class="right">
-                                            <div class="strong">{{ rupiah($item->subtotal()) }}</div>
+                                            <div class="strong">{{ rupiah($item->currentSubtotal()) }}</div>
                                             <form method="POST" action="{{ route('cart.destroy', $item->id) }}" data-async>
                                                 @csrf
                                                 @method('DELETE')
@@ -79,7 +86,7 @@
                             <i class="fa-solid fa-arrow-right"></i> Lanjut ke checkout
                         </a>
                         <p class="tiny muted mt-1 mb-0">
-                            Satu pesanan hanya untuk satu toko Bakul. Jika keranjang berisi produk dari beberapa toko, checkout diproses terpisah.
+                            Satu pesanan hanya untuk satu toko Bakul dan satu Mitra UMKM. Jika keranjang berisi produk dari toko atau Mitra lain, selesaikan terpisah.
                         </p>
                     </div>
                 </aside>

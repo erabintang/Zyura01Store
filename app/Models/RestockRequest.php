@@ -87,7 +87,7 @@ class RestockRequest extends Model
     {
         return [
             'pending'   => 'Menunggu Mitra',
-            'approved'  => 'Disetujui — Menunggu Pembayaran',
+            'approved'  => 'Disetujui — Stok Dikirim',
             'rejected'  => 'Ditolak',
             'cancelled' => 'Dibatalkan',
         ][$this->status] ?? $this->status;

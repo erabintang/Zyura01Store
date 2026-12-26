@@ -239,18 +239,28 @@ class DatabaseRunner
             return;
         }
 
-        // Keluaran diarahkan ke berkas (bukan pipa) agar proses tidak memblokir
-        // perintah artisan yang menyalakannya.
+        // Nyalakan MariaDB sebagai proses terpisah (jendela tersembunyi) agar
+        // tetap hidup ketika jendela terminal aplikasi ditutup. Dimatikan dengan
+        // aman lewat matikan-aplikasi.bat (mysqladmin shutdown) atau
+        // `mysqladmin --protocol=tcp -h 127.0.0.1 -P <port> -u root shutdown`.
+        $exe = static::normalize($binary);
+        $iniFile = static::normalize($ini);
+        $errorLog = static::normalize(storage_path('mysql/console-error.log'));
+
+        // PowerShell dipakai hanya untuk melepas proses MariaDB dari terminal
+        // aplikasi. Keluaran PowerShell dialihkan ke berkas (bukan pipa) supaya
+        // perintah artisan tidak menunggu MariaDB berhenti.
+        $script = "Start-Process -FilePath '{$exe}' -ArgumentList '--defaults-file={$iniFile}' -WindowStyle Hidden";
         $descriptors = [
             0 => ['file', 'NUL', 'r'],
             1 => ['file', $log, 'a'],
-            2 => ['file', $log, 'a'],
+            2 => ['file', $errorLog, 'a'],
         ];
 
-        $process = @proc_open([$binary, '--defaults-file='.$ini], $descriptors, $pipes);
+        $process = @proc_open(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $script], $descriptors, $pipes);
 
         if (is_resource($process)) {
-            static::$server = $process;
+            @proc_close($process);
         }
     }
 

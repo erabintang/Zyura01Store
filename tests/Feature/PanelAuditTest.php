@@ -41,6 +41,9 @@ class PanelAuditTest extends TestCase
         $confirmation = PaymentConfirmation::query()->first();
         $umkm = UmkmProfile::query()->first();
         $bakulProfile = BakulProfile::query()->first();
+        $bakulReseller = \App\Models\ResellerProduct::query()
+            ->whereHas('partnership', fn ($q) => $q->where('bakul_user_id', $bakul->id)->where('status', 'active'))
+            ->first();
 
         // Berkas bukti bayar untuk menguji route unduh berkas admin.
         Storage::disk('public')->put('bukti-uji/audit.jpg', 'uji');
@@ -71,6 +74,7 @@ class PanelAuditTest extends TestCase
                 '/mitra/kemitraan',
                 $partnership ? '/mitra/kemitraan/'.$partnership->id : null,
                 '/mitra/restock',
+                '/mitra/retur',
                 '/mitra/distribusi',
                 '/mitra/distribusi/baru',
                 $product ? '/mitra/distribusi/opsi-harga/'.$product->id : null,
@@ -83,6 +87,9 @@ class PanelAuditTest extends TestCase
             'bakul' => [$bakul, [
                 '/bakul',
                 '/bakul/etalase',
+                $bakulReseller ? '/bakul/etalase/'.$bakulReseller->id.'/status-wa' : null,
+                '/bakul/penjualan-luar',
+                '/bakul/retur',
                 '/bakul/restock',
                 '/bakul/restock/baru',
                 '/bakul/kemitraan',

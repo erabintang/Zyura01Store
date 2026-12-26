@@ -683,3 +683,24 @@ details.reveal[open] summary { margin-bottom: 10px; }
 @media (max-width: 620px) {
     .pdp-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+
+/* ---------------------------------------------------------------------------
+   Kerapian ponsel & tombol mengambang (chat, CS) tidak menutupi konten.
+   Ruang bawah ditambah agar konten terakhir tetap bisa digulir ke atas tombol.
+   --------------------------------------------------------------------------- */
+@media (max-width: 880px) {
+    main { padding-bottom: 96px; }
+    .panel-body { padding-bottom: 120px; }
+    .cs-float { right: 12px; bottom: 12px; padding: 11px 13px; }
+    .cs-float--dock { bottom: 82px; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+    .table-wrap .table { min-width: 560px; }
+    .card { padding-left: 0; padding-right: 0; }
+    .card__body, .card__head { padding-left: 14px; padding-right: 14px; }
+    .btn { min-height: 38px; }
+    input, select, textarea { font-size: 16px !important; }
+    .form-grid { gap: 10px; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
+    .money-row { flex-wrap: wrap; gap: 4px; }
+    img { max-width: 100%; height: auto; }
+}

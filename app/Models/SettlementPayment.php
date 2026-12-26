@@ -27,7 +27,10 @@ class SettlementPayment extends Model
 
     public function proofUrl(): ?string
     {
-        if (!$this->proof_file) return null;
-        return Storage::disk('public')->url($this->proof_file);
+        if (! $this->proof_file) {
+            return null;
+        }
+
+        return app(\App\Services\ProofStorageService::class)->url($this->proof_file);
     }
 }

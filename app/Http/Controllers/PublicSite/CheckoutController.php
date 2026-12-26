@@ -21,6 +21,7 @@ class CheckoutController extends Controller
             'items.product.images',
             'items.resellerProduct.partnership.bakulUser.bakulProfile',
             'items.resellerProduct.partnership.umkmProfile',
+            'items.resellerProduct.priceOption',
             'items.priceOption',
         ]);
 
@@ -28,7 +29,8 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Keranjang masih kosong.');
         }
 
-        $subtotal     = (float) $cart->total();
+        $priceChanges = $cart->items->filter(fn ($item) => $item->hasPriceChanged())->values();
+        $subtotal     = (float) $cart->items->sum(fn ($item) => $item->currentSubtotal());
         $addresses    = $user->addresses()->orderByDesc('is_primary')->get();
         $primaryAddr  = $user->primaryAddress();
         $bakul        = $cart->items->first()->resellerProduct?->partnership?->bakulUser?->bakulProfile;
@@ -39,7 +41,7 @@ class CheckoutController extends Controller
         $mitraName    = $cart->items->first()->resellerProduct?->partnership?->umkmProfile?->business_name;
 
         return view('public.checkout', compact(
-            'cart', 'subtotal', 'platformFee', 'addresses', 'primaryAddr', 'couriers', 'bakulStore', 'mitraName', 'shippingCost'
+            'cart', 'subtotal', 'platformFee', 'addresses', 'primaryAddr', 'couriers', 'bakulStore', 'mitraName', 'shippingCost', 'priceChanges'
         ));
     }
 
@@ -51,6 +53,7 @@ class CheckoutController extends Controller
             'notes'       => ['nullable', 'string', 'max:500'],
             'setuju'      => ['accepted'],
             'pickup_mode' => ['nullable', 'boolean'], // true jika ambil & bayar di tempat
+            'setuju_harga_baru' => ['nullable', 'boolean'],
         ]);
 
         $user    = $request->user();
@@ -74,6 +77,7 @@ class CheckoutController extends Controller
                 'shipping_cost'      => $courier['cost'] ?? 0,
                 'notes'              => $data['notes'] ?? null,
                 'is_pickup_at_store' => $isPickup,
+                'accept_price_changes' => (bool) ($data['setuju_harga_baru'] ?? false),
             ]);
 
             if ($request->expectsJson() || $request->header('X-Async')) {

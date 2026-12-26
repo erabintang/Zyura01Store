@@ -27,6 +27,7 @@
             ['mitra.products.index', 'fa-box-open', 'Produk', ['mitra.products.*', 'mitra.price-options.*']],
             ['mitra.partnerships.index', 'fa-handshake', 'Kemitraan', ['mitra.partnerships.*']],
             ['mitra.restock.index', 'fa-arrows-rotate', 'Permintaan Restock', ['mitra.restock.*']],
+            ['mitra.returns.index', 'fa-rotate-left', 'Retur Barang', ['mitra.returns.*']],
             ['mitra.distributions.index', 'fa-truck-ramp-box', 'Kirim Stok', ['mitra.distributions.*']],
             ['mitra.orders.index', 'fa-receipt', 'Pesanan', ['mitra.orders.*']],
             ['mitra.settlements.index', 'fa-hand-holding-dollar', 'Setoran Bakul', ['mitra.settlements.*']],
@@ -35,6 +36,8 @@
         'bakul' => [
             ['bakul.dashboard', 'fa-gauge-high', 'Dasbor', ['bakul.dashboard']],
             ['bakul.etalase.index', 'fa-store', 'Etalase', ['bakul.etalase.*']],
+            ['bakul.offline-sales.index', 'fa-basket-shopping', 'Penjualan Luar', ['bakul.offline-sales.*']],
+            ['bakul.returns.index', 'fa-rotate-left', 'Retur Barang', ['bakul.returns.*']],
             ['bakul.restock.index', 'fa-boxes-stacked', 'Restock Stok', ['bakul.restock.*']],
             ['bakul.partnerships.index', 'fa-handshake', 'Kemitraan', ['bakul.partnerships.*']],
             ['bakul.orders.index', 'fa-receipt', 'Pesanan', ['bakul.orders.*']],

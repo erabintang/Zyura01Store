@@ -114,29 +114,6 @@ class RestockController extends Controller
             ->with('success', 'Permintaan restock dikirim ke ' . $partnership->umkmProfile?->business_name . '. Stok masuk setelah Mitra menyetujui.');
     }
 
-    public function pay(Request $request, RestockRequest $restockRequest)
-    {
-        $data = $request->validate([
-            'payment_method' => ['required', 'string', 'max:50'],
-            'proof_file'     => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
-            'notes'          => ['nullable', 'string', 'max:300'],
-        ]);
-
-        try {
-            $this->restock->pay(
-                $restockRequest,
-                $request->user(),
-                $request->file('proof_file'),
-                $data['payment_method'],
-                $data['notes'] ?? null
-            );
-        } catch (\DomainException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        return back()->with('success', 'Bukti pembayaran restock dikirim. Stok dikirim setelah Mitra memverifikasi.');
-    }
-
     public function cancel(Request $request, RestockRequest $restockRequest)
     {
         try {

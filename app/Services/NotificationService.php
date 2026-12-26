@@ -35,7 +35,8 @@ class NotificationService
             'title'   => $title,
             'body'    => $body,
             'data'    => $data,
-            'link'    => $link,
+            // Path relatif: tautan tetap benar di alamat lokal maupun domain publik.
+            'link'    => relative_url($link),
         ]);
     }
 
@@ -54,6 +55,9 @@ class NotificationService
         array $attachments = []
     ): void {
         try {
+            // Tautan email selalu mengarah ke alamat publik.
+            $actionUrl = public_email_url($actionUrl);
+
             $mail = new ZyuraMail(
                 subjectLine: $subject,
                 heading: $heading,

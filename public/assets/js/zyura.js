@@ -760,10 +760,23 @@
         if (fab && panel && closeBtn && messages && input && sendBtn && micBtn && ttsToggle && !fab.dataset.ready) {
             fab.dataset.ready = '1';
 
+            function formatBot(text) {
+                var safe = String(text || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                return safe.replace(/\n/g, '<br>');
+            }
+
             function addMsg(text, who) {
                 var div = document.createElement('div');
                 div.className = 'zyura-ai__msg ' + who;
-                div.textContent = text;
+                if (who === 'bot') {
+                    div.innerHTML = formatBot(text);
+                } else {
+                    div.textContent = text;
+                }
                 messages.appendChild(div);
                 messages.scrollTop = messages.scrollHeight;
             }
@@ -846,7 +859,8 @@
             { slug: 'dasbor', title: 'Dasbor Mitra', text: 'Pantau penjualan, stok, dan aktivitas kemitraan UMKM kamu.' },
             { slug: 'produk', title: 'Produk & Opsi Harga', text: 'Buat produk master, unggah gambar, dan atur opsi harga untuk Bakul.' },
             { slug: 'kemitraan', title: 'Kemitraan', text: 'Setujui atau tolak permohonan Bakul, lalu pantau perjanjiannya.' },
-            { slug: 'permintaan-restock', title: 'Permintaan Restock', text: 'Tinjau permintaan stok dari Bakul dan verifikasi pembayarannya.' },
+            { slug: 'permintaan-restock', title: 'Permintaan Restock', text: 'Tinjau permintaan stok dari Bakul. Menyetujui berarti stok langsung dikirim (model titip jual).' },
+            { slug: 'retur-barang', title: 'Retur Barang', text: 'Setujui pengembalian barang titip jual dari Bakul agar stok masuk kembali ke gudang.' },
             { slug: 'kirim-stok', title: 'Kirim Stok', text: 'Distribusikan stok langsung ke toko Bakul yang sudah aktif.' },
             { slug: 'pesanan', title: 'Pesanan', text: 'Lihat pesanan yang memakai produkmu dan teruskan statusnya.' },
             { slug: 'setoran-bakul', title: 'Setoran Bakul', text: 'Verifikasi setoran harga dasar dari Bakul di halaman ini.' },
@@ -855,7 +869,9 @@
         bakul: [
             { slug: 'dasbor', title: 'Dasbor Bakul', text: 'Ringkasan penjualan, stok etalase, dan tagihan setoranmu.' },
             { slug: 'etalase', title: 'Etalase', text: 'Pilih opsi harga dari Mitra lalu tampilkan produk di toko online kamu.' },
-            { slug: 'restock-stok', title: 'Restock Stok', text: 'Ajukan tambahan stok ke Mitra dan unggah bukti pembayarannya.' },
+            { slug: 'restock-stok', title: 'Restock Stok', text: 'Ajukan tambahan stok ke Mitra. Model titip jual: stok dikirim setelah Mitra menyetujui tanpa pembayaran di muka.' },
+            { slug: 'penjualan-luar', title: 'Penjualan Luar', text: 'Catat penjualan WhatsApp atau tunai. Stok berkurang dan kewajiban setoran ke Mitra bertambah.' },
+            { slug: 'retur-barang', title: 'Retur Barang', text: 'Ajukan pengembalian barang yang tidak laku atau rusak ke Mitra.' },
             { slug: 'kemitraan', title: 'Kemitraan', text: 'Ajukan kerja sama dengan Mitra UMKM dan tanda tangani perjanjian.' },
             { slug: 'pesanan', title: 'Pesanan', text: 'Proses pesanan pembeli dan perbarui status pengiriman.' },
             { slug: 'konfirmasi-bayar', title: 'Konfirmasi Bayar', text: 'Verifikasi bukti transfer pembeli dengan satu klik.' },

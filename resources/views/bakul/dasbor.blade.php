@@ -11,6 +11,32 @@
         <x-stat label="Omzet" :value="rupiah($stats['omzet'])" icon="fa-chart-line" hint="Setoran {{ rupiah($stats['setoran']) }}" />
     </div>
 
+    <div class="card mb-2">
+        <div class="card__head">
+            <h2><i class="fa-solid fa-people-group" style="color:var(--brand);margin-right:6px;"></i>Ringkasan per Mitra</h2>
+            <span class="tiny muted">Stok, laku, sisa utang, jatuh tempo</span>
+        </div>
+        <div class="card__body">
+            @forelse ($mitraSummary as $row)
+                <div class="list-item mb-1">
+                    <div class="grow">
+                        <div class="small strong">{{ $row['mitra'] }}</div>
+                        <div class="tiny muted">
+                            Stok {{ number_format($row['stock'], 0, ',', '.') }} unit · Laku {{ number_format($row['sold'], 0, ',', '.') }} unit
+                            · Jatuh tempo {{ $row['next_due'] ? tanggal_id($row['next_due']) : '-' }}
+                        </div>
+                    </div>
+                    <div class="right">
+                        <div class="small strong">{{ rupiah($row['due']) }}</div>
+                        <div class="tiny muted">{{ $row['due'] > 0 ? 'Sisa utang' : 'Lunas' }}</div>
+                    </div>
+                </div>
+            @empty
+                <p class="small muted mb-0">Belum ada kemitraan aktif.</p>
+            @endforelse
+        </div>
+    </div>
+
     @if ($profile && $profile->status !== 'active')
         <div class="flash flash--warning">
             <i class="fa-solid fa-hourglass-half"></i>

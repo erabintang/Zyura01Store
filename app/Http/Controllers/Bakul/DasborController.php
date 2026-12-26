@@ -23,7 +23,7 @@ class DasborController extends Controller
             'pesanan'   => Order::where('bakul_user_id', $user->id)->count(),
             'perlu_verif' => PaymentConfirmation::whereHas('order', fn ($q) => $q->where('bakul_user_id', $user->id))->where('status', 'pending')->count(),
             'omzet'     => (float) Order::where('bakul_user_id', $user->id)->whereIn('status', [Order::PROCESSING, Order::SHIPPED, Order::COMPLETED])->sum('total'),
-            'setoran'   => (float) Settlement::where('bakul_user_id', $user->id)->whereIn('status', ['open', 'partial', 'overdue'])->sum('amount_due'),
+            'setoran'   => Settlement::outstandingTotal(['bakul_user_id' => $user->id]),
         ];
 
         $statusDonut = ChartData::orderStatus(
@@ -52,6 +52,30 @@ class DasborController extends Controller
             ->whereIn('status', ['pending', 'approved', 'active'])
             ->get();
 
+        // Ringkasan per Mitra: stok, laku, sisa utang, dan jatuh tempo terdekat.
+        $mitraSummary = Partnership::where('bakul_user_id', $user->id)
+            ->where('status', 'active')
+            ->with('umkmProfile')
+            ->get()
+            ->map(function (Partnership $p): array {
+                $products = ResellerProduct::where('partnership_id', $p->id);
+
+                $nextDue = Settlement::where('partnership_id', $p->id)
+                    ->whereIn('status', ['open', 'partial', 'overdue'])
+                    ->whereColumn('amount_due', '>', 'amount_paid')
+                    ->min('due_date');
+
+                return [
+                    'partnership_id' => $p->id,
+                    'mitra'          => $p->umkmProfile?->business_name ?? 'Mitra',
+                    'slug'           => $p->umkmProfile?->slug,
+                    'stock'          => (int) (clone $products)->sum('stock_available'),
+                    'sold'           => (int) (clone $products)->sum('stock_sold'),
+                    'due'            => Settlement::outstandingTotal(['partnership_id' => $p->id]),
+                    'next_due'       => $nextDue,
+                ];
+            });
+
         return view('bakul.dasbor', compact(
             'profile',
             'stats',
@@ -61,6 +85,7 @@ class DasborController extends Controller
             'statusDonut',
             'omzetHarian',
             'totalOmzetHarian',
+            'mitraSummary',
         ));
     }
 }

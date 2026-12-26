@@ -25,7 +25,7 @@ class DasborController extends Controller
             'pending'     => PaymentConfirmation::where('status', 'pending')->count(),
             'omzet'       => (float) Order::whereIn('status', [Order::PROCESSING, Order::SHIPPED, Order::COMPLETED])->sum('total'),
             'biaya'       => (float) PlatformFeeTransaction::sum('fee_amount'),
-            'piutang'     => (float) Settlement::whereIn('status', ['open', 'partial', 'overdue'])->sum('amount_due'),
+            'piutang'     => Settlement::outstandingTotal(),
         ];
 
         $statusDonut = ChartData::orderStatus(
@@ -54,7 +54,9 @@ class DasborController extends Controller
             ->get();
 
         $mitraTeratas = \App\Models\UmkmProfile::withCount('partnerships')
-            ->withSum('settlements as piutang', 'amount_due')
+            ->addSelect(['piutang' => Settlement::selectRaw('COALESCE(SUM(amount_due - amount_paid), 0)')
+                ->whereColumn('settlements.umkm_profile_id', 'umkm_profiles.id')
+                ->whereIn('status', ['open', 'partial', 'overdue'])])
             ->orderByDesc('partnerships_count')
             ->limit(5)
             ->get();

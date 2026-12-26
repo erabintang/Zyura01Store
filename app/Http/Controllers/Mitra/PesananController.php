@@ -46,7 +46,7 @@ class PesananController extends Controller
             ->firstOrFail();
 
         $data = $request->validate([
-            'status'          => ['required', 'string'],
+            'status'          => ['required', 'in:shipped,completed,cancelled'],
             'note'            => ['nullable', 'string', 'max:300'],
             'tracking_number' => ['nullable', 'string', 'max:60'],
         ]);

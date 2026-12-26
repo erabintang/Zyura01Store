@@ -21,7 +21,7 @@ class SetoranController extends Controller
 
         return view('admin.setoran.index', [
             'settlements' => $settlements,
-            'totalDue'    => (float) Settlement::whereIn('status', ['open', 'partial', 'overdue'])->sum('amount_due'),
+            'totalDue'    => Settlement::outstandingTotal(),
             'totalPaid'   => (float) Settlement::sum('amount_paid'),
             'mitra'       => \App\Models\UmkmProfile::orderBy('business_name')->get(),
         ]);

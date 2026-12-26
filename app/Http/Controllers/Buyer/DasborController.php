@@ -53,7 +53,7 @@ class DasborController extends Controller
 
         $rekomendasi = $favorit->isNotEmpty()
             ? $recommendation->forProduct($favorit->first(), 4)
-            : Product::active()->with('images')->inRandomOrder()->limit(4)->get();
+            : Product::active()->inEtalase()->with('images')->inRandomOrder()->limit(4)->get();
 
         $notifications = $user->notifications()->latest()->limit(5)->get();
 

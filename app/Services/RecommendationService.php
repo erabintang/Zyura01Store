@@ -34,7 +34,9 @@ class RecommendationService
      */
     public function forProduct(Product $pivot, int $topN = 8): Collection
     {
+        // Hanya produk yang masih tersedia di etalase aktif (stok > 0).
         $candidates = Product::active()
+            ->inEtalase()
             ->where('id', '!=', $pivot->id)
             ->with(['category', 'images'])
             ->get();
@@ -76,7 +78,7 @@ class RecommendationService
      */
     public function forQuery(string $query, int $topN = 8): Collection
     {
-        $candidates = Product::active()->with(['category', 'images'])->get();
+        $candidates = Product::active()->inEtalase()->with(['category', 'images'])->get();
 
         if ($candidates->isEmpty()) {
             return collect();

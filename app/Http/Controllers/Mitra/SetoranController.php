@@ -28,9 +28,7 @@ class SetoranController extends Controller
             ->paginate(config('zyura.pagination.panel'))
             ->withQueryString();
 
-        $totalPiutang = Settlement::where('umkm_profile_id', $umkm->id)
-            ->whereIn('status', ['open', 'partial', 'overdue'])
-            ->sum('amount_due');
+        $totalPiutang = Settlement::outstandingTotal(['umkm_profile_id' => $umkm->id]);
 
         return view('mitra.setoran.index', compact('settlements', 'totalPiutang'));
     }
@@ -39,7 +37,7 @@ class SetoranController extends Controller
     {
         abort_unless($settlement->umkm_profile_id === $request->user()->umkmProfile->id, 403);
 
-        $settlement->load(['bakulUser.bakulProfile', 'details.order', 'payments']);
+        $settlement->load(['bakulUser.bakulProfile', 'details.order', 'details.offlineSale.product', 'payments']);
 
         return view('mitra.setoran.show', compact('settlement'));
     }

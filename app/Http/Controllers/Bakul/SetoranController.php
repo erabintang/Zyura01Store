@@ -21,9 +21,7 @@ class SetoranController extends Controller
             ->paginate(config('zyura.pagination.panel'))
             ->withQueryString();
 
-        $total = Settlement::where('bakul_user_id', $request->user()->id)
-            ->whereIn('status', ['open', 'partial', 'overdue'])
-            ->sum('amount_due');
+        $total = Settlement::outstandingTotal(['bakul_user_id' => $request->user()->id]);
 
         return view('bakul.setoran.index', compact('settlements', 'total'));
     }

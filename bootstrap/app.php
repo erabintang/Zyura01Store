@@ -11,12 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Percayai header proxy (X-Forwarded-*) supaya skema https terdeteksi dengan
-        // benar saat aplikasi berada di balik devtunnel / Cloudflare / nginx. Tanpa ini,
-        // asset() dan redirect bisa menghasilkan skema http yang keliru (mixed-content).
-        // '*' aman di sini karena trusted proxy IP-nya ditentukan secara global; ganti ke
-        // daftar IP spesifik proxy Anda bila ingin ketat.
-        $middleware->trustProxies(at: '*');
+        // Percayai header proxy (X-Forwarded-*) hanya dari koneksi lokal, tempat
+        // Cloudflare Tunnel (cloudflared) meneruskan permintaan ke localhost:8001.
+        // Dengan begitu skema https terdeteksi benar di domain tanpa mempercayai
+        // header proxy dari alamat lain.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
 
         $middleware->alias([
             'admin'   => \App\Http\Middleware\EnsureAdmin::class,

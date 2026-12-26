@@ -7,8 +7,8 @@
     <div class="flash flash--info mb-2">
         <i class="fa-solid fa-circle-info"></i>
         <div>
-            Stok barang berasal dari Mitra. Ajukan restock di sini, lalu Mitra mengirim barang ke etalase kamu.
-            Harga dasar barang yang terjual tetap disetor ke Mitra.
+            Model titip jual: ajukan restock di sini, lalu Mitra menyetujui dan barang langsung dikirim ke etalase kamu
+            tanpa pembayaran di muka. Harga dasar barang yang terjual disetor ke Mitra lewat menu Setoran.
         </div>
     </div>
 
@@ -38,7 +38,7 @@
                 :action="route('bakul.restock.index')"
                 :search-name="null"
                 :fields="[
-                    ['name' => 'status', 'label' => 'Status', 'options' => ['pending' => 'Menunggu Mitra', 'approved' => 'Disetujui — Menunggu Pembayaran', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan']],
+                    ['name' => 'status', 'label' => 'Status', 'options' => ['pending' => 'Menunggu Mitra', 'approved' => 'Disetujui — Stok Dikirim', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan']],
                     ['name' => 'mitra', 'label' => 'Mitra', 'options' => $partnerships->mapWithKeys(fn ($p) => [$p->umkmProfile?->slug => $p->umkmProfile?->business_name])->filter()->all()],
                 ]"
             />
@@ -66,9 +66,9 @@
                         <th>Produk</th>
                         <th>Mitra</th>
                         <th class="num">Jumlah</th>
-                        <th class="num">Tagihan</th>
+                        <th class="num">Nilai dasar</th>
                         <th>Status</th>
-                        <th>Pembayaran</th>
+                        <th>Pengiriman Stok</th>
                         <th>Diajukan</th>
                         <th>Aksi</th>
                     </tr>
@@ -90,12 +90,12 @@
                                 @endif
                             </td>
                             <td>
-                                <x-badge :label="$row->paymentStatusLabel()" :tone="$row->paymentStatusColor()" />
-                                @if ($row->latestPayment?->proofUrl())
-                                    <a href="{{ $row->latestPayment->proofUrl() }}" target="_blank" rel="noopener" class="tiny" style="display:block;text-decoration:underline;">Lihat bukti</a>
-                                @endif
-                                @if ($row->latestPayment?->isRejected())
-                                    <div class="tiny muted">{{ $row->latestPayment->rejection_reason }}</div>
+                                @if ($row->distribution_id)
+                                    <span class="badge badge--success">Stok sudah masuk</span>
+                                @elseif ($row->isPending())
+                                    <span class="tiny muted">Menunggu persetujuan Mitra</span>
+                                @else
+                                    <span class="tiny muted">—</span>
                                 @endif
                             </td>
                             <td class="tiny">{{ tanggal_waktu_id($row->created_at) }}</td>
@@ -104,19 +104,6 @@
                                     <form method="POST" action="{{ route('bakul.restock.cancel', $row->id) }}" data-async>
                                         @csrf
                                         <button class="btn btn--xs btn--outline" type="submit">Batalkan</button>
-                                    </form>
-                                @elseif ($row->awaitsPayment() && ! $row->latestPayment?->isPending())
-                                    <form method="POST" action="{{ route('bakul.restock.pay', $row->id) }}" enctype="multipart/form-data" data-async>
-                                        @csrf
-                                        <div class="stack-sm" style="min-width:190px;">
-                                            <select name="payment_method" required style="padding:4px 6px;font-size:11px;">
-                                                <option value="Transfer Bank">Transfer Bank</option>
-                                                <option value="QRIS">QRIS</option>
-                                                <option value="E-Wallet">E-Wallet</option>
-                                            </select>
-                                            <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" required style="font-size:11px;">
-                                            <button class="btn btn--xs" type="submit">Bayar {{ rupiah($row->estimatedCost()) }}</button>
-                                        </div>
                                     </form>
                                 @else
                                     <span class="tiny muted">—</span>
