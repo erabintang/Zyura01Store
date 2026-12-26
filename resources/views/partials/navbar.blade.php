@@ -15,6 +15,7 @@
 
             <nav class="nav__links" aria-label="Navigasi utama">
                 <a href="{{ route('catalog.index') }}" class="{{ active_route('catalog.*') }}">Katalog</a>
+                <a href="{{ route('reels.index') }}" class="{{ active_route('reels.*') }}"><i class="fa-solid fa-clapperboard" style="margin-right:4px;"></i>Reels</a>
                 <a href="{{ route('pages.how') }}" class="{{ active_route('pages.how') }}">Cara Kerja</a>
                 <a href="{{ route('pages.join-bakul') }}" class="{{ active_route('pages.join-bakul') }}">Gabung Bakul</a>
                 <a href="{{ route('pages.about') }}" class="{{ active_route('pages.about') }}">Tentang</a>

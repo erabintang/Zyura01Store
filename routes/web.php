@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RoleController;
 use App\Http\Controllers\Bakul;
 use App\Http\Controllers\Buyer;
+use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\Mitra;
 use App\Http\Controllers\PublicSite;
 use App\Http\Controllers\StorageController;
@@ -57,6 +58,10 @@ Route::controller(PublicSite\TokoController::class)->group(function (): void {
     Route::post('/umkm/{umkm:slug}/ajukan-bakul', 'applyBakul')->middleware('auth')->name('storefront.apply-bakul');
 });
 
+// Reels promosi Bakul (video pendek ala media sosial) + streaming video.
+Route::get('/reels', [PublicSite\ReelController::class, 'index'])->name('reels.index');
+Route::get('/reels/{reel}/video', [PublicSite\ReelController::class, 'video'])->name('reels.video');
+
 Route::controller(PublicSite\HalamanController::class)->group(function (): void {
     Route::get('/tentang', 'about')->name('pages.about');
     Route::get('/cara-kerja', 'howItWorks')->name('pages.how');
@@ -94,6 +99,12 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Unggah berkas berpotongan (chunk) agar unggahan gambar/video tetap ringan.
+Route::middleware('auth')->prefix('unggah')->name('upload.')->group(function (): void {
+    Route::post('/potongan', [ChunkUploadController::class, 'chunk'])->name('chunk');
+    Route::post('/gabung', [ChunkUploadController::class, 'complete'])->name('complete');
+});
 
 // Asisten AI (chat + text-to-speech) — hanya pengguna terautentikasi.
 Route::middleware('auth')->prefix('api/ai')->name('ai.')->group(function (): void {
@@ -240,6 +251,13 @@ Route::middleware(['auth', 'bakul', 'verified_account'])->prefix('bakul')->name(
     Route::get('/restock/baru', [Bakul\RestockController::class, 'create'])->middleware('profile.complete')->name('restock.create');
     Route::post('/restock', [Bakul\RestockController::class, 'store'])->middleware('profile.complete')->name('restock.store');
     Route::post('/restock/{restockRequest}/batal', [Bakul\RestockController::class, 'cancel'])->name('restock.cancel');
+
+    // Reels promosi toko (khusus Bakul): deskripsi + tandai beberapa produk sendiri.
+    Route::get('/reels', [Bakul\ReelsController::class, 'index'])->name('reels.index');
+    Route::get('/reels/baru', [Bakul\ReelsController::class, 'create'])->name('reels.create');
+    Route::post('/reels', [Bakul\ReelsController::class, 'store'])->name('reels.store');
+    Route::patch('/reels/{reel}/tampil', [Bakul\ReelsController::class, 'toggle'])->name('reels.toggle');
+    Route::delete('/reels/{reel}', [Bakul\ReelsController::class, 'destroy'])->name('reels.destroy');
 
     Route::get('/etalase', [Bakul\EtalaseController::class, 'index'])->name('etalase.index');
     Route::post('/etalase/{resellerProduct}/tampil', [Bakul\EtalaseController::class, 'toggle'])->middleware('profile.complete')->name('etalase.toggle');

@@ -112,6 +112,17 @@
         </div>
 
         <aside>
+            <div class="card mb-2">
+                <div class="card__head">
+                    <h2 style="font-size:1rem;"><i class="fa-solid fa-clapperboard" style="color:var(--brand);margin-right:6px;"></i>Reels promosi</h2>
+                    <a href="{{ route('bakul.reels.index') }}" class="tiny">Kelola</a>
+                </div>
+                <div class="card__body">
+                    <p class="small muted">Buat video pendek berisi deskripsi dan tandai produkmu agar pembeli tertarik.</p>
+                    <a href="{{ route('bakul.reels.create') }}" class="btn btn--sm btn--block"><i class="fa-solid fa-plus"></i> Buat Reels</a>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card__head"><h2 style="font-size:1rem;">Kemitraan saya</h2><a href="{{ route('bakul.partnerships.index') }}" class="tiny">Semua</a></div>
                 <div class="card__body">

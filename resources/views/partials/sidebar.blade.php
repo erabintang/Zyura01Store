@@ -35,6 +35,7 @@
         ],
         'bakul' => [
             ['bakul.dashboard', 'fa-gauge-high', 'Dasbor', ['bakul.dashboard']],
+            ['bakul.reels.index', 'fa-clapperboard', 'Reels Promosi', ['bakul.reels.*']],
             ['bakul.etalase.index', 'fa-store', 'Etalase', ['bakul.etalase.*']],
             ['bakul.offline-sales.index', 'fa-basket-shopping', 'Penjualan Luar', ['bakul.offline-sales.*']],
             ['bakul.returns.index', 'fa-rotate-left', 'Retur Barang', ['bakul.returns.*']],

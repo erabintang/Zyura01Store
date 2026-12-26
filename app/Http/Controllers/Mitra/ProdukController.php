@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\StockMovement;
+use App\Services\ChunkUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -144,6 +145,8 @@ class ProdukController extends Controller
             'min_order'         => ['required', 'integer', 'min:1'],
             'tags'              => ['nullable', 'string', 'max:300'],
             'images.*'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'uploaded_images'   => ['nullable', 'array', 'max:8'],
+            'uploaded_images.*' => ['nullable', 'string', 'max:80'],
             'is_active'         => ['nullable', 'boolean'],
             'is_featured'       => ['nullable', 'boolean'],
         ]);
@@ -155,6 +158,8 @@ class ProdukController extends Controller
             ->values()
             ->all();
 
+        unset($data['uploaded_images']);
+
         $data['is_active']   = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
 
@@ -163,18 +168,42 @@ class ProdukController extends Controller
 
     private function storeImages(Product $product, Request $request): void
     {
+        $uploads = app(ChunkUploadService::class);
+        $start = (int) $product->images()->max('sort_order');
+        $order = 0;
+
+        // Gambar hasil unggah berpotongan (token) diproses lebih dulu.
+        foreach ((array) $request->input('uploaded_images', []) as $token) {
+            if (! is_string($token) || $token === '') {
+                continue;
+            }
+
+            try {
+                $file = $uploads->claim((int) $request->user()->id, $token, 'image', "produk/{$product->slug}");
+            } catch (\DomainException) {
+                continue;
+            }
+
+            $product->images()->create([
+                'path'       => $file['path'],
+                'sort_order' => $start + $order + 1,
+                'is_primary' => $start === 0 && $order === 0,
+            ]);
+            $order++;
+        }
+
+        // Fallback unggah biasa bila JavaScript nonaktif.
         if (! $request->hasFile('images')) {
             return;
         }
 
-        $start = (int) $product->images()->max('sort_order');
-
-        foreach ($request->file('images') as $index => $file) {
+        foreach ($request->file('images') as $file) {
             $product->images()->create([
                 'path'       => $file->store("produk/{$product->slug}", 'public'),
-                'sort_order' => $start + $index + 1,
-                'is_primary' => $start === 0 && $index === 0,
+                'sort_order' => $start + $order + 1,
+                'is_primary' => $start === 0 && $order === 0,
             ]);
+            $order++;
         }
     }
 

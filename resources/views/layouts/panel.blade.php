@@ -86,6 +86,7 @@
 
     <script src="{{ asset('assets/js/wysiwyg.js') }}?v={{ @filemtime(public_path('assets/js/wysiwyg.js')) ?: '1' }}" defer></script>
     <script src="{{ asset('assets/js/vendor/sweetalert2.all.min.js') }}?v={{ @filemtime(public_path('assets/js/vendor/sweetalert2.all.min.js')) ?: '1' }}" defer></script>
+    <script src="{{ asset('assets/js/unggah-berkas.js') }}?v={{ @filemtime(public_path('assets/js/unggah-berkas.js')) ?: '1' }}" defer></script>
     <script src="{{ asset('assets/js/zyura.js') }}?v={{ @filemtime(public_path('assets/js/zyura.js')) ?: '1' }}" defer></script>
     @include('partials.ai-assistant')
     @stack('scripts')

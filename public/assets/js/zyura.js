@@ -384,22 +384,31 @@
     }
 
     /* ------------------------------------------------------------ accordion */
+    var accordionDelegated = false;
+
     function bindAccordion() {
-        document.addEventListener('click', function (event) {
-            var head = event.target.closest('[data-acc-toggle]');
-            if (!head) return;
+        // Listener dipasang sekali saja. Sebelumnya listener terpasang ulang
+        // setiap navigasi instan sehingga akordeon terbuka lalu langsung
+        // tertutup lagi (tampak seperti glitch).
+        if (!accordionDelegated) {
+            accordionDelegated = true;
+            document.addEventListener('click', function (event) {
+                var head = event.target.closest('[data-acc-toggle]');
+                if (!head) return;
 
-            var item = head.closest('.acc-item');
-            var group = head.closest('.accordion');
-            var open = item.classList.contains('open');
+                var item = head.closest('.acc-item');
+                if (!item) return;
+                var group = head.closest('.accordion');
+                var open = item.classList.contains('open');
 
-            if (group && group.hasAttribute('data-acc-single')) {
-                Array.prototype.forEach.call(group.querySelectorAll('.acc-item'), function (el) { el.classList.remove('open'); });
-            }
+                if (group && group.hasAttribute('data-acc-single')) {
+                    Array.prototype.forEach.call(group.querySelectorAll('.acc-item'), function (el) { el.classList.remove('open'); });
+                }
 
-            item.classList.toggle('open', !open);
-            head.setAttribute('aria-expanded', String(!open));
-        });
+                item.classList.toggle('open', !open);
+                head.setAttribute('aria-expanded', String(!open));
+            });
+        }
 
         $$('.acc-item').forEach(function (item, index) {
             var head = item.querySelector('[data-acc-toggle]');
@@ -781,6 +790,61 @@
                 messages.scrollTop = messages.scrollHeight;
             }
 
+            // Suara jawaban: coba layanan TTS server (ElevenLabs). Bila belum
+            // diatur atau gagal, pakai suara bawaan browser (Web Speech API)
+            // supaya fitur "Dengarkan jawaban" tetap berbunyi.
+            function speakWithBrowser(text) {
+                if (!text) return;
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                    toast('Browser ini belum mendukung suara otomatis.', 'warning');
+                    return;
+                }
+
+                try {
+                    window.speechSynthesis.cancel();
+                    var clean = String(text).replace(/https?:\/\/\S+/g, '').replace(/[•*#`]/g, ' ').trim();
+                    var utter = new SpeechSynthesisUtterance(clean.slice(0, 600));
+                    utter.lang = 'id-ID';
+                    utter.rate = 1;
+                    utter.pitch = 1;
+
+                    var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                    var voice = voices.find(function (v) { return /^id[-_]/i.test(v.lang); });
+                    if (voice) utter.voice = voice;
+
+                    window.speechSynthesis.speak(utter);
+                } catch (error) {
+                    toast('Suara tidak dapat diputar di perangkat ini.', 'warning');
+                }
+            }
+
+            function speakReply(reply) {
+                return fetch('/api/ai/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf(), 'Accept': 'audio/mpeg' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ text: reply })
+                })
+                    .then(function (res) {
+                        var type = res.headers.get('content-type') || '';
+                        if (!res.ok || type.indexOf('audio') === -1) return null;
+                        return res.blob();
+                    })
+                    .then(function (blob) {
+                        if (!blob || blob.size < 100) {
+                            speakWithBrowser(reply);
+                            return;
+                        }
+
+                        var audio = new Audio(URL.createObjectURL(blob));
+                        var played = audio.play();
+                        if (played && played.catch) {
+                            played.catch(function () { speakWithBrowser(reply); });
+                        }
+                    })
+                    .catch(function () { speakWithBrowser(reply); });
+            }
+
             function send() {
                 var text = (input.value || '').trim();
                 if (!text) return;
@@ -799,17 +863,7 @@
                         addMsg(reply, 'bot');
                         if (!ttsToggle.checked) return;
 
-                        return fetch('/api/ai/tts', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf(), 'Accept': 'audio/mpeg' },
-                            credentials: 'same-origin',
-                            body: JSON.stringify({ text: reply })
-                        })
-                            .then(function (res) { return res.blob(); })
-                            .then(function (blob) {
-                                var audio = new Audio(URL.createObjectURL(blob));
-                                audio.play().catch(function () {});
-                            });
+                        return speakReply(reply);
                     })
                     .catch(function () { addMsg('Koneksi bermasalah.', 'bot'); });
             }
@@ -868,6 +922,7 @@
         ],
         bakul: [
             { slug: 'dasbor', title: 'Dasbor Bakul', text: 'Ringkasan penjualan, stok etalase, dan tagihan setoranmu.' },
+            { slug: 'reels-promosi', title: 'Reels Promosi', text: 'Unggah video pendek berisi deskripsi dan tandai beberapa produkmu untuk menarik pembeli.' },
             { slug: 'etalase', title: 'Etalase', text: 'Pilih opsi harga dari Mitra lalu tampilkan produk di toko online kamu.' },
             { slug: 'restock-stok', title: 'Restock Stok', text: 'Ajukan tambahan stok ke Mitra. Model titip jual: stok dikirim setelah Mitra menyetujui tanpa pembayaran di muka.' },
             { slug: 'penjualan-luar', title: 'Penjualan Luar', text: 'Catat penjualan WhatsApp atau tunai. Stok berkurang dan kewajiban setoran ke Mitra bertambah.' },

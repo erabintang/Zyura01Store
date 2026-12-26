@@ -39,6 +39,14 @@ class BerandaController extends Controller
             ->limit(6)
             ->get();
 
-        return view('public.beranda', compact('featured', 'etalase', 'categories', 'mitraList'));
+        $reels = \App\Models\Reel::query()
+            ->where('is_active', true)
+            ->whereHas('bakulProfile', fn ($q) => $q->where('status', 'active'))
+            ->with(['bakulProfile', 'resellerProducts.product'])
+            ->latest('id')
+            ->limit(4)
+            ->get();
+
+        return view('public.beranda', compact('featured', 'etalase', 'categories', 'mitraList', 'reels'));
     }
 }

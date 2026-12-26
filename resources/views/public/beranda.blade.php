@@ -84,6 +84,30 @@
             </section>
         @endif
 
+        @if (($reels ?? collect())->isNotEmpty())
+            <section class="section">
+                <div class="section-head">
+                    <div>
+                        <h2><i class="fa-solid fa-clapperboard" style="color:var(--brand);margin-right:6px;"></i>Reels Bakul</h2>
+                        <p>Video promosi singkat dari Bakul Ingser — lihat produknya langsung.</p>
+                    </div>
+                    <a href="{{ route('reels.index') }}" class="btn btn--sm btn--outline">Semua reels</a>
+                </div>
+                <div class="grid grid-4">
+                    @foreach ($reels as $reel)
+                        <a href="{{ route('reels.index') }}#reel-{{ $reel->id }}" class="reel-card" data-no-instant>
+                            <video src="{{ $reel->videoUrl() }}" muted playsinline preload="metadata"></video>
+                            <span class="reel-card__play"><i class="fa-solid fa-play"></i></span>
+                            <span class="reel-card__body">
+                                <span class="reel-card__store">{{ $reel->bakulProfile?->store_name ?? 'Bakul Ingser' }}</span>
+                                <span class="reel-card__desc">{{ \Illuminate\Support\Str::limit($reel->description, 70) }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <section class="section">
             <div class="section-head">
                 <div>

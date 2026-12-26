@@ -704,3 +704,75 @@ details.reveal[open] summary { margin-bottom: 10px; }
     .money-row { flex-wrap: wrap; gap: 4px; }
     img { max-width: 100%; height: auto; }
 }
+
+/* ------------------------------------------------------------------ unggah berpotongan (chunk) */
+.upload-status { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+.upload-status--done { border-color: #CDE3BB; background: var(--green-100); }
+.upload-status--error { border-color: #F4C7C5; background: var(--red-100); }
+.upload-items { display: grid; gap: 4px; margin-bottom: 8px; }
+.upload-item { display: flex; gap: 8px; align-items: center; font-size: 12px; min-width: 0; }
+.upload-item .truncate { max-width: 220px; }
+.upload-bar { height: 6px; border-radius: 999px; background: var(--cream-2); overflow: hidden; }
+.upload-bar span { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s ease; }
+.upload-status--done .upload-bar span { background: var(--green); }
+.upload-status--error .upload-bar span { background: var(--red); }
+.upload-msg { font-size: 11.5px; margin-top: 6px; color: var(--cocoa-700); font-weight: 600; }
+.reel-product-pick { align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: #fff; cursor: pointer; }
+.reel-product-pick input { margin-top: 0; flex: 0 0 auto; }
+
+/* ------------------------------------------------------------------ reels promosi Bakul */
+.reel-preview { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #111; display: block; border-radius: var(--radius) var(--radius) 0 0; }
+.reel-card { position: relative; display: block; border-radius: var(--radius); overflow: hidden; background: #111; aspect-ratio: 9 / 16; color: #fff; box-shadow: var(--shadow-sm); }
+.reel-card video { width: 100%; height: 100%; object-fit: cover; }
+.reel-card__play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.reel-card__play i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.4); color: #fff; font-size: 18px; }
+.reel-card__body { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 12px 12px; background: linear-gradient(to top, rgba(0,0,0,.82), transparent); display: grid; gap: 2px; }
+.reel-card__store { font-weight: 800; font-size: 12.5px; }
+.reel-card__desc { font-size: 11.5px; opacity: .92; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Halaman reels layar penuh (gulir snap vertikal ala TikTok/Instagram) */
+.reels-body { background: #0b0908; color: #fff; overflow: hidden; }
+.reels-top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px calc(10px + env(safe-area-inset-top)); background: linear-gradient(to bottom, rgba(0,0,0,.75), rgba(0,0,0,0)); }
+.reels-top__brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 800; font-size: 17px; color: #fff; }
+.reels-top__actions { display: flex; gap: 8px; align-items: center; }
+.reels-top__link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,.15); color: #fff; }
+.reels-top__link:hover { background: rgba(247,148,29,.85); }
+.reels-feed { height: 100vh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.reels-feed::-webkit-scrollbar { display: none; }
+.reel { position: relative; height: 100vh; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.reel__video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+@media (min-width: 760px) {
+    .reel__video { object-fit: contain; }
+}
+.reel__tap { position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.reel__overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 70px 16px calc(22px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.45) 55%, transparent 100%); display: grid; gap: 10px; pointer-events: none; }
+.reel__overlay a, .reel__overlay .reel__products, .reel__desc { pointer-events: auto; }
+.reel__store { display: flex; align-items: center; gap: 10px; max-width: calc(100% - 74px); }
+.reel__avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: var(--brand); flex: 0 0 auto; }
+.reel__avatar--initial { display: grid; place-items: center; font-weight: 800; color: #fff; }
+.reel__store-name { font-weight: 800; font-size: 14.5px; color: #fff; display: block; }
+.reel__store-meta { font-size: 11.5px; color: #e6d8ca; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.reel__desc { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-line; color: #fff; max-width: 62ch; max-height: 28vh; overflow-y: auto; }
+.reel__products { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; max-width: calc(100% - 10px); }
+.reel__products::-webkit-scrollbar { display: none; }
+.reel__product { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; background: rgba(255,255,255,.95); color: var(--cocoa); border-radius: 12px; padding: 6px 10px 6px 6px; max-width: 240px; }
+.reel__product img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: var(--cream-2); flex: 0 0 auto; }
+.reel__product-info { display: grid; line-height: 1.25; min-width: 0; }
+.reel__product-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+.reel__product-price { font-size: 11.5px; color: var(--brand-700); font-weight: 800; }
+.reel__product i { font-size: 10px; color: var(--muted); }
+.reel__side { position: absolute; right: 12px; bottom: calc(124px + env(safe-area-inset-bottom)); z-index: 4; display: grid; gap: 12px; }
+.reel__circle { width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0,0,0,.52); color: #fff; font-size: 17px; cursor: pointer; }
+.reel__circle:hover { background: rgba(247,148,29,.9); }
+.reel__hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 5; display: inline-flex; align-items: center; gap: 8px; background: rgba(0,0,0,.62); color: #fff; font-size: 12px; font-weight: 600; padding: 9px 14px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(255,255,255,.22); white-space: nowrap; max-width: calc(100vw - 32px); }
+.reel__hint[hidden] { display: none; }
+.reel--more { background: linear-gradient(160deg, #2a170c, #0b0908); text-align: center; }
+.reels-empty { height: 100vh; height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 10px; padding: 24px; }
+.reels-empty i { font-size: 42px; color: var(--brand); }
+.reels-empty h1 { font-size: 1.5rem; margin: 0; }
+.reels-empty p { color: #d9c9b9; max-width: 40ch; }
+@media (max-width: 620px) {
+    .reel__overlay { padding: 64px 12px calc(18px + env(safe-area-inset-bottom)); }
+    .reel__side { right: 10px; bottom: calc(132px + env(safe-area-inset-bottom)); }
+    .reel__store { max-width: calc(100% - 66px); }
+}

@@ -5,6 +5,9 @@
     <a href="{{ route('catalog.index') }}" class="{{ active_route('catalog.*') }}">
         <i class="fa-solid fa-table-cells-large"></i><span>Katalog</span>
     </a>
+    <a href="{{ route('reels.index') }}" class="{{ active_route('reels.*') }}">
+        <i class="fa-solid fa-clapperboard"></i><span>Reels</span>
+    </a>
     <a href="{{ route('cart.index') }}" class="{{ active_route('cart.*') }}">
         <i class="fa-solid fa-basket-shopping"></i><span>Keranjang</span>
         @if (($cartCount ?? 0) > 0)

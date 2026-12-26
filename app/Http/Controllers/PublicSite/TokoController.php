@@ -96,6 +96,14 @@ class TokoController extends Controller
         $banks     = $bakul->user?->bankAccounts()->orderByDesc('is_primary')->get() ?? collect();
         $qrisImage = $bakul->qris_image;
 
-        return view('public.toko.bakul', compact('bakul', 'etalase', 'banks', 'qrisImage'));
+        $reels = \App\Models\Reel::query()
+            ->where('bakul_profile_id', $bakul->id)
+            ->where('is_active', true)
+            ->with(['resellerProducts.product'])
+            ->latest('id')
+            ->limit(4)
+            ->get();
+
+        return view('public.toko.bakul', compact('bakul', 'etalase', 'banks', 'qrisImage', 'reels'));
     }
 }

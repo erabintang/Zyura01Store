@@ -73,8 +73,17 @@
 
                         <div class="field">
                             <label for="images">Foto produk</label>
-                            <input id="images" type="file" name="images[]" accept="image/*" multiple>
-                            <div class="field__hint">Bisa unggah beberapa foto sekaligus. Foto pertama menjadi utama.</div>
+                            <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple
+                                   data-chunk-upload
+                                   data-upload-purpose="image"
+                                   data-upload-name="uploaded_images[]"
+                                   data-upload-max-kb="5120"
+                                   data-upload-max-files="8">
+                            <div class="field__hint">
+                                Bisa unggah beberapa foto sekaligus (maks. 8 foto, 5 MB per foto).
+                                Foto diunggah per potongan kecil (512 KB) supaya ringan. Foto pertama menjadi utama.
+                            </div>
+                            <div data-upload-status></div>
                         </div>
 
                         <div class="row mb-2">

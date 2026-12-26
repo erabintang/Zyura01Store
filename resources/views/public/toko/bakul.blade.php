@@ -30,6 +30,28 @@
             <div class="card mb-3"><div class="card__body prose">{!! html_clean($bakul->description) !!}</div></div>
         @endif
 
+        @if (($reels ?? collect())->isNotEmpty())
+            <div class="card mb-3">
+                <div class="card__head">
+                    <h2 style="font-size:1.05rem;"><i class="fa-solid fa-clapperboard" style="color:var(--brand);margin-right:6px;"></i>Reels promosi toko</h2>
+                    <a href="{{ route('reels.index') }}" class="btn btn--xs btn--outline">Semua reels</a>
+                </div>
+                <div class="card__body">
+                    <div class="grid grid-4">
+                        @foreach ($reels as $reel)
+                            <a href="{{ route('reels.index') }}#reel-{{ $reel->id }}" class="reel-card" data-no-instant>
+                                <video src="{{ $reel->videoUrl() }}" muted playsinline preload="metadata"></video>
+                                <span class="reel-card__play"><i class="fa-solid fa-play"></i></span>
+                                <span class="reel-card__body">
+                                    <span class="reel-card__desc">{{ \Illuminate\Support\Str::limit($reel->description, 70) }}</span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+
         @if ($banks->isNotEmpty() || $qrisImage)
             <div class="card mb-3">
                 <div class="card__head"><h2 style="font-size:1.05rem;"><i class="fa-solid fa-building-columns"></i> Rekening &amp; pembayaran</h2></div>
